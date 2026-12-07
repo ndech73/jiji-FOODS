@@ -1,3 +1,30 @@
+:root {
+  /* ===== Base Colors ===== */
+  --color-dark: #253B32;
+  --color-cream: #EDE3D0;
+  --color-gold: #C5A45D;
+
+  /* ===== Buttons ===== */
+  --btn-primary: #C5A45D;
+  --btn-primary-hover: #A88B45;
+  --btn-secondary: #3A5A4C;
+
+  /* ===== Status Colors ===== */
+  --color-error: #B85C4A;
+  --color-error-hover: #9A4A3B;
+  --color-success: #4F7A5C;
+  --color-warning: #D4A017;
+
+  /* ===== Text Colors ===== */
+  --text-on-dark: #F8F4EC;
+  --text-main: #253B32;
+  --text-muted: #6B6357;
+
+  /* ===== Extra ===== */
+  --border-color: #E0D5C0;
+  --bg-main: #EDE3D0;
+}
+
 * {
   box-sizing: border-box;
 }
