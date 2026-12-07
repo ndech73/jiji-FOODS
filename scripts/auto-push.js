@@ -1,3 +1,4 @@
+const { existsSync } = require('node:fs');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
@@ -150,7 +151,14 @@ async function run() {
       }
 
       if (status && unchangedPolls >= 2) {
-        await git('add', '-A', '--', ...paths.map((filePath) => `:(literal)${filePath}`));
+        const indexedPaths = new Set((await git('ls-files', '-z')).stdout.split('\0'));
+        const addablePaths = paths.filter(
+          (filePath) =>
+            indexedPaths.has(filePath) || existsSync(path.resolve(repoRoot, filePath))
+        );
+        if (addablePaths.length > 0) {
+          await git('add', '-A', '--', ...addablePaths.map((filePath) => `:(literal)${filePath}`));
+        }
         const newlyStaged = (await git('diff', '--cached', '--name-only', '-z')).stdout;
         if (newlyStaged) {
           await git(
