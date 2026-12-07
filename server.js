@@ -1,6 +1,7 @@
 // server.js
 const express = require("express");
 const cors = require("cors");
+const fs = require("fs");
 const path = require("path");
 const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
@@ -9,6 +10,8 @@ const nodemailer = require("nodemailer");
 
 const app = express();
 const PORT = 4000;
+const frontendDist = path.join(__dirname, "dist");
+const allowedRoles = new Set(["customer", "vendor", "rider"]);
 
 // ----------------- Middleware -----------------
 app.use(cors());
@@ -20,36 +23,59 @@ app.use("/scripts", express.static(path.join(__dirname, "scripts")));
 app.use("/styles", express.static(path.join(__dirname, "styles")));
 app.use("/assets", express.static(path.join(__dirname, "assets")));
 app.use("/images", express.static(path.join(__dirname, "images")));
+app.use(express.static(frontendDist));
 
-// Default route -> homepage
 app.get("/", (req, res) => {
+  const builtIndex = path.join(frontendDist, "index.html");
+  if (fs.existsSync(builtIndex)) {
+    return res.sendFile(builtIndex);
+  }
   res.sendFile(path.join(__dirname, "pages", "homepage.html"));
 });
 
 
 // ----------------- PostgreSQL -----------------
 const pool = new Pool({
-  user: "postgres",
-  host: "localhost",
-  database: "jiji_foods",
-  password: "Daniel_254",
-  port: 5432,
+  user: process.env.DB_USER || "postgres",
+  host: process.env.DB_HOST || "localhost",
+  database: process.env.DB_NAME || "jiji_foods",
+  password: process.env.DB_PASSWORD || undefined,
+  port: Number(process.env.DB_PORT || 5432),
 });
 
 // ----------------- Nodemailer -----------------
-const transporter = nodemailer.createTransport({
-  host: "smtp.example.com",
-  port: 587,
-  secure: false, 
-  auth: {
-    user: "your_email@example.com",
-    pass: "your_email_password",
-  },
-});
+const emailConfigured = Boolean(
+  process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD
+);
+const transporter = emailConfigured
+  ? nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: process.env.SMTP_SECURE === "true",
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASSWORD,
+      },
+    })
+  : null;
 
 // ----------------- REGISTRATION -----------------
 app.post("/api/register", async (req, res) => {
-  const { name, email, password } = req.body;
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const { name, email, password } = body;
+  const role = body.role || "customer";
+
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    typeof email !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+    typeof password !== "string" ||
+    password.length < 8 ||
+    !allowedRoles.has(role)
+  ) {
+    return res.status(400).json({ error: "Provide a name, valid email, password, and account role." });
+  }
 
   try {
     // 1. Check if user exists
@@ -67,7 +93,7 @@ app.post("/api/register", async (req, res) => {
     // 3. Insert new user
     const result = await pool.query(
       "INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role",
-      [name, email, hashedPassword, "customer"]
+      [name.trim(), email.trim(), hashedPassword, role]
     );
 
     res.status(201).json({
@@ -83,18 +109,19 @@ app.post("/api/register", async (req, res) => {
 
 // ----------------- Login -----------------
 app.post("/api/login", async (req, res) => {
-  const { email, password } = req.body;
-  console.log("📩 Login attempt:", email);
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const { email, password, role } = body;
 
-  if (!email || !password) {
-    console.log("⚠️ Missing email or password");
+  if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
     return res.status(400).json({ error: "Missing email or password" });
+  }
+  if (role !== undefined && !allowedRoles.has(role)) {
+    return res.status(400).json({ error: "Invalid account role" });
   }
 
   try {
-    const result = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+    const result = await pool.query("SELECT * FROM users WHERE email = $1", [email.trim()]);
     if (result.rows.length === 0) {
-      console.log("❌ No user found for", email);
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
@@ -102,11 +129,13 @@ app.post("/api/login", async (req, res) => {
     const match = await bcrypt.compare(password, user.password);
 
     if (!match) {
-      console.log("❌ Wrong password for", email);
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
-    console.log("✅ Login successful for", email);
+    if (role && user.role !== role) {
+      return res.status(401).json({ error: "Invalid credentials for the selected account type" });
+    }
+
     res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (err) {
     console.error("🔥 Login server error:", err);
@@ -117,20 +146,24 @@ app.post("/api/login", async (req, res) => {
 // ----------------- Forgot Password -----------------
 app.post("/api/forgot-password", async (req, res) => {
   const { email } = req.body;
-  if (!email) return res.status(400).json({ error: "Email required" });
+  if (typeof email !== "string" || !email.trim()) return res.status(400).json({ error: "Email required" });
+  if (!transporter) {
+    return res.status(503).json({ error: "Password reset email is not configured on the server." });
+  }
 
   try {
     const token = crypto.randomBytes(32).toString("hex");
     const expires = Date.now() + 3600000; // 1 hour
     await pool.query(
       "UPDATE users SET reset_token = $1, reset_token_expiry = $2 WHERE email = $3",
-      [token, expires, email]
+      [token, expires, email.trim()]
     );
 
-    const resetLink = `http://localhost:5500/pages/reset-password.html?token=${token}`;
+    const appBaseUrl = process.env.APP_BASE_URL || "http://localhost:5173";
+    const resetLink = `${appBaseUrl}/reset-password?token=${token}`;
     await transporter.sendMail({
-      from: '"jiji FOODS" <no-reply@jiji.com>',
-      to: email,
+      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      to: email.trim(),
       subject: "Password Reset",
       html: `<p>Click to reset your password: <a href="${resetLink}">${resetLink}</a></p>`,
     });
@@ -280,6 +313,13 @@ app.post("/api/become-vendor", async (req, res) => {
   }
 });
 
+app.get(/^\/(customer|vendor|rider|login|register|forgot-password|reset-password)(\/.*)?$/, (req, res) => {
+  const builtIndex = path.join(frontendDist, "index.html");
+  if (fs.existsSync(builtIndex)) {
+    return res.sendFile(builtIndex);
+  }
+  res.status(404).send("Build the React frontend with npm run build first.");
+});
 
 // ----------------- Start Server -----------------
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
