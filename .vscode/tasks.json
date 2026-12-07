@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Auto-push saved changes to GitHub",
+      "type": "process",
+      "command": "node",
+      "args": ["scripts/auto-push.js"],
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
