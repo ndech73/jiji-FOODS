@@ -20,7 +20,7 @@ Vite proxies `/api` requests to `http://localhost:4000`. The Express server serv
 - `src/features/auth`, `customer`, `vendor`, and `rider` own their pages, layouts, styles, and relevant services/types.
 - `src/services` and `src/types` contain shared API and identity contracts.
 - `src/styles` contains shared design tokens and global styles.
-- `pages`, `scripts`, and `styles` retain the original static frontend for reference and legacy URLs.
+- The legacy static HTML, CSS, and page scripts have been removed; the auto-push watcher remains in `scripts/`.
 - `server.js` retains the existing Express API.
 
 ## Checks and integration status

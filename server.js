@@ -1,7 +1,6 @@
 // server.js
 const express = require("express");
 const cors = require("cors");
-const fs = require("fs");
 const path = require("path");
 const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
@@ -18,20 +17,19 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/pages", express.static(path.join(__dirname, "pages")));
-app.use("/scripts", express.static(path.join(__dirname, "scripts")));
-app.use("/styles", express.static(path.join(__dirname, "styles")));
-app.use("/assets", express.static(path.join(__dirname, "assets")));
 app.use("/images", express.static(path.join(__dirname, "images")));
 app.use(express.static(frontendDist));
 
-app.get("/", (req, res) => {
-  const builtIndex = path.join(frontendDist, "index.html");
-  if (fs.existsSync(builtIndex)) {
-    return res.sendFile(builtIndex);
-  }
-  res.sendFile(path.join(__dirname, "pages", "homepage.html"));
-});
+const frontendEntry = path.join(frontendDist, "index.html");
+const serveFrontend = (req, res) => {
+  res.sendFile(frontendEntry, (error) => {
+    if (error && !res.headersSent) {
+      res.status(404).send("Build the React frontend with npm run build first.");
+    }
+  });
+};
+
+app.get("/", serveFrontend);
 
 
 // ----------------- PostgreSQL -----------------
@@ -265,10 +263,6 @@ app.get("/api/vendor/orders", async (req, res) => {
   }
 });
 
-app.get("/test", (req, res) => {
-  res.sendFile(path.join(__dirname, "pages", "vendor-dashboard.html"));
-});
-
 // ---------------- Check if user is vendor ----------------
 app.get("/api/check-vendor/:userId", async (req, res) => {
   const { userId } = req.params;
@@ -314,11 +308,7 @@ app.post("/api/become-vendor", async (req, res) => {
 });
 
 app.get(/^\/(customer|vendor|rider|login|register|forgot-password|reset-password)(\/.*)?$/, (req, res) => {
-  const builtIndex = path.join(frontendDist, "index.html");
-  if (fs.existsSync(builtIndex)) {
-    return res.sendFile(builtIndex);
-  }
-  res.status(404).send("Build the React frontend with npm run build first.");
+  serveFrontend(req, res);
 });
 
 // ----------------- Start Server -----------------
