@@ -1,36 +1,47 @@
-import { Navigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
-import { dashboardPath } from '../../../app/routes';
-import { AuthFrame } from '../../auth/components/AuthFrame';
+import { dashboardPath, roleLoginPaths } from '../../../app/routes';
+import './intro.css';
 
 export function IntroPage() {
-  const { user, isReady } = useAuth();
-
-  if (user) {
-    return <Navigate to={dashboardPath(user.role)} replace />;
-  }
+  const { user } = useAuth();
 
   return (
-    <AuthFrame
-      eyebrow="Welcome to Jiji Foods"
-      title="Good food brings us together."
-      description="Discover local flavour, grow your food business, or deliver great meals to your community."
-    >
-      {!isReady ? (
-        <p role="status">Checking your account…</p>
-      ) : (
-        <div className="auth-form">
-          <Link className="button button--primary button--wide" to="/register">
-            Get started
-          </Link>
-          <Link className="button button--outline button--wide" to="/login">
-            Sign in
-          </Link>
-          <p className="auth-switch">
-            Learn more about Jiji Foods? <Link to="/">Visit our website</Link>
-          </p>
+    <main className="intro">
+      <div className="intro__top">
+        <p className="brand">
+          jiji<span>foods</span>
+        </p>
+        <div className="intro__plate">
+          <img src="/food.jpg" alt="A plate of Kenyan food" />
         </div>
-      )}
-    </AuthFrame>
+      </div>
+
+      <div className="intro__bottom">
+        <h1>
+          Hungry?
+          <br />
+          Your jirani is cooking.
+        </h1>
+        <p>Local flavour, delivered.</p>
+
+        <div className="intro__actions">
+          {user ? (
+            <Link className="button button--primary" to={dashboardPath(user.role)}>
+              My dashboard
+            </Link>
+          ) : (
+            <>
+              <Link className="button button--primary" to="/register?role=customer">
+                Order food
+              </Link>
+              <Link className="text-link" to={roleLoginPaths.CUSTOMER}>
+                I already have an account
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </main>
   );
 }
