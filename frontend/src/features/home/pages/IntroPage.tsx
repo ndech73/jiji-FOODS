@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
-import { dashboardPath, roleLoginPaths } from '../../../app/routes';
-import './intropage.css';
+import { dashboardPath } from '../../../app/routes';
+import './intro.css';
+
+const roles = [
+  { role: 'customer', title: 'Order food', text: 'I am hungry' },
+  { role: 'vendor', title: 'Sell food', text: 'I have a kitchen' },
+  { role: 'rider', title: 'Deliver food', text: 'I ride and earn' },
+];
 
 export function IntroPage() {
   const { user } = useAuth();
@@ -19,28 +25,32 @@ export function IntroPage() {
 
       <div className="intro__bottom">
         <h1>
-          Hungry?
+          Local flavour,
           <br />
-          Your jirani is cooking.
+          delivered.
         </h1>
-        <p>Local flavour, delivered.</p>
 
-        <div className="intro__actions">
-          {user ? (
-            <Link className="button button--primary" to={dashboardPath(user.role)}>
-              My dashboard
+        {user ? (
+          <Link className="button button--primary button--wide" to={dashboardPath(user.role)}>
+            My dashboard
+          </Link>
+        ) : (
+          <>
+            {roles.map((item) => (
+              <Link
+                key={item.role}
+                className="intro__card"
+                to={`/register?role=${item.role}`}
+              >
+                <strong>{item.title} →</strong>
+                <span>{item.text}</span>
+              </Link>
+            ))}
+            <Link className="text-link intro__signin" to="/login">
+              I already have an account
             </Link>
-          ) : (
-            <>
-              <Link className="button button--primary" to="/register?role=customer">
-                Order food
-              </Link>
-              <Link className="text-link" to={roleLoginPaths.CUSTOMER}>
-                I already have an account
-              </Link>
-            </>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </main>
   );
