@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath, roleLoginPaths } from '../../../app/routes';
-import './intro.css';
+import './intropage.css';
 
 export function IntroPage() {
   const { user } = useAuth();

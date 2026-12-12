@@ -1,0 +1,118 @@
+.intro {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--olive);
+}
+
+.intro__top {
+  position: relative;
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  overflow: hidden;
+  padding: max(5.5rem, calc(env(safe-area-inset-top) + 4.5rem)) 1.5rem 2rem;
+  background:
+    radial-gradient(circle at 50% 48%, rgb(197 164 93 / 20%), transparent 48%),
+    var(--olive);
+}
+
+.intro .brand {
+  position: absolute;
+  z-index: 1;
+  top: max(1.25rem, env(safe-area-inset-top));
+  left: max(1.4rem, env(safe-area-inset-left));
+  color: var(--white);
+}
+
+.intro__plate {
+  width: min(72vw, 390px);
+  aspect-ratio: 1;
+  border: 8px solid rgb(237 227 208 / 82%);
+  border-radius: 50%;
+  padding: 8px;
+  background: var(--gold);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 28%);
+  transform: rotate(-5deg);
+}
+
+.intro__plate img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.intro__bottom {
+  position: relative;
+  z-index: 1;
+  border-radius: 28px 28px 0 0;
+  padding: 2rem 1.5rem calc(1.6rem + env(safe-area-inset-bottom));
+  background: var(--cream);
+  box-shadow: 0 -12px 36px rgb(0 0 0 / 10%);
+}
+
+.intro__bottom h1 {
+  max-width: 520px;
+  margin: 0 auto 0.6rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.2rem, 9vw, 3.4rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.03;
+}
+
+.intro__bottom > p {
+  max-width: 520px;
+  margin: 0 auto;
+  color: var(--muted);
+}
+
+.intro__actions {
+  display: grid;
+  max-width: 520px;
+  gap: 1rem;
+  margin: 1.5rem auto 0;
+}
+
+.intro__actions .button {
+  width: 100%;
+  min-height: 52px;
+}
+
+.intro__actions .text-link {
+  min-height: 44px;
+  justify-content: center;
+  padding: 0.4rem;
+}
+
+@media (min-width: 700px) {
+  .intro {
+    grid-template-rows: minmax(420px, 1fr) auto;
+  }
+
+  .intro__bottom {
+    width: min(100%, 680px);
+    justify-self: center;
+    border-radius: 28px 28px 0 0;
+    padding: 2.4rem clamp(2rem, 6vw, 4rem)
+      calc(2rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 680px) and (max-width: 699px) {
+  .intro__top {
+    min-height: 220px;
+    padding-block: 4.5rem 1rem;
+  }
+
+  .intro__plate {
+    width: min(48vh, 250px);
+  }
+
+  .intro__bottom {
+    padding-top: 1.5rem;
+  }
+}
