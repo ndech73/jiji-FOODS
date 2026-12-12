@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
-import './intro.css';
+import './IntroPage.css';
 
 const roles = [
   { role: 'customer', title: 'Order food', text: 'I am hungry' },
