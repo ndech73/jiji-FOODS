@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
@@ -89,6 +90,85 @@ const roles = [
 
 export function PublicHomePage() {
   const { user } = useAuth();
+  const heroRef = useRef<HTMLElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const scene = sceneRef.current;
+    if (!hero || !scene) return;
+
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const dishes = Array.from(
+      scene.querySelectorAll<HTMLElement>('.home__exploded-dish')
+    );
+    let frame = 0;
+
+    const updateAnimation = () => {
+      frame = 0;
+      if (motionPreference.matches) {
+        hero.classList.remove('home__hero--scroll-ready');
+        return;
+      }
+
+      hero.classList.add('home__hero--scroll-ready');
+      const stage = hero.firstElementChild;
+      if (!(stage instanceof HTMLElement)) return;
+
+      const scrollDistance = hero.offsetHeight - stage.offsetHeight;
+      const progress =
+        scrollDistance > 0
+          ? Math.max(
+              0,
+              Math.min(1, -hero.getBoundingClientRect().top / scrollDistance)
+            )
+          : 0;
+      const spread = Math.sin(progress * Math.PI);
+      const sceneWidth = scene.clientWidth;
+      const sceneHeight = scene.clientHeight;
+
+      dishes.forEach((dish) => {
+        const x =
+          Number(dish.dataset.spreadX) * sceneWidth * spread +
+          Number(dish.dataset.stackX) * (1 - spread);
+        const y =
+          Number(dish.dataset.spreadY) * sceneHeight * spread +
+          Number(dish.dataset.stackY) * (1 - spread);
+        const rotation =
+          Number(dish.dataset.spreadRotation) * spread +
+          Number(dish.dataset.stackRotation) * (1 - spread);
+        const scale =
+          1 +
+          (Number(dish.dataset.spreadScale) - 1) * spread +
+          (Number(dish.dataset.stackScale) - 1) * (1 - spread);
+
+        dish.style.setProperty('--scroll-x', `${x}px`);
+        dish.style.setProperty('--scroll-y', `${y}px`);
+        dish.style.setProperty('--scroll-rotation', `${rotation}deg`);
+        dish.style.setProperty('--scroll-scale', String(scale));
+      });
+
+      scene.style.setProperty('--scroll-pulse', String(spread));
+    };
+
+    const scheduleAnimation = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateAnimation);
+    };
+
+    updateAnimation();
+    window.addEventListener('scroll', scheduleAnimation, { passive: true });
+    window.addEventListener('resize', scheduleAnimation);
+    motionPreference.addEventListener('change', scheduleAnimation);
+
+    return () => {
+      window.removeEventListener('scroll', scheduleAnimation);
+      window.removeEventListener('resize', scheduleAnimation);
+      motionPreference.removeEventListener('change', scheduleAnimation);
+      if (frame) window.cancelAnimationFrame(frame);
+      hero.classList.remove('home__hero--scroll-ready');
+    };
+  }, []);
+
   const pathForRole = (role: string) =>
     user ? dashboardPath(user.role) : `/register?role=${role}`;
   const homePath = user ? dashboardPath(user.role) : '/register?role=customer';
@@ -125,67 +205,107 @@ export function PublicHomePage() {
       </header>
 
       <main>
-        <section className="home__hero" aria-labelledby="home-hero-title">
-          <div className="home__hero-copy">
-            <span className="home__eyebrow">
-              <span aria-hidden="true">✳</span> Local kitchens. Kenyan flavour.
-            </span>
-            <h1 id="home-hero-title">
-              Kenya, your
-              <br />
-              table is <em>ready.</em>
-            </h1>
-            <p>
-              From smoky nyama choma to soft, fresh chapati — discover the local food
-              you love, made by people in your community.
-            </p>
-            <div className="home__hero-actions">
-              <Link className="button button--primary" to={pathForRole('customer')}>
-                Find your next meal <span aria-hidden="true">↗</span>
-              </Link>
-              <Link className="button button--light" to={pathForRole('vendor')}>
-                Sell with Jiji
-              </Link>
-              <Link className="button button--nearby" to={nearbyFoodPath}>
-                <span aria-hidden="true">⌖</span> Find nearby food joints &amp; stores
-              </Link>
-            </div>
-            <div className="home__hero-note">
-              <span className="home__hero-note-mark" aria-hidden="true">
-                ★
+        <section
+          className="home__hero"
+          aria-labelledby="home-hero-title"
+          ref={heroRef}
+        >
+          <div className="home__hero-stage">
+            <div className="home__hero-copy">
+              <span className="home__eyebrow">
+                <span aria-hidden="true">✳</span> Local kitchens. Kenyan flavour.
               </span>
-              <span>Made close. Shared with heart. Delivered with care.</span>
+              <h1 id="home-hero-title">
+                Kenya, your
+                <br />
+                table is <em>ready.</em>
+              </h1>
+              <p>
+                From smoky nyama choma to soft, fresh chapati — discover the local food
+                you love, made by people in your community.
+              </p>
+              <div className="home__hero-actions">
+                <Link className="button button--primary" to={pathForRole('customer')}>
+                  Find your next meal <span aria-hidden="true">↗</span>
+                </Link>
+                <Link className="button button--light" to={pathForRole('vendor')}>
+                  Sell with Jiji
+                </Link>
+                <Link className="button button--nearby" to={nearbyFoodPath}>
+                  <span aria-hidden="true">⌖</span> Find nearby food joints &amp; stores
+                </Link>
+              </div>
+              <div className="home__hero-note">
+                <span className="home__hero-note-mark" aria-hidden="true">
+                  ★
+                </span>
+                <span>Made close. Shared with heart. Delivered with care.</span>
+              </div>
             </div>
-          </div>
 
-          <div
-            className="home__hero-exploded"
-            role="group"
-            aria-label="Kenyan favourites from local kitchens"
-          >
-            <div className="home__hero-burst" aria-hidden="true" />
-            <figure className="home__exploded-dish home__exploded-dish--nyama">
-              <img src={nyamaChomaImage} alt="Nyama choma grilling over hot coals" />
-              <figcaption>Nyama choma</figcaption>
-            </figure>
-            <figure className="home__exploded-dish home__exploded-dish--goat">
-              <img src={goatChapatiImage} alt="Goat served with chapati and greens" />
-              <figcaption>Goat · chapati · greens</figcaption>
-            </figure>
-            <figure className="home__exploded-dish home__exploded-dish--pilau">
-              <img src={pilauImage} alt="Pilau served with beans and chapati" />
-              <figcaption>Pilau &amp; chapati</figcaption>
-            </figure>
-            <div className="home__hero-sticker" aria-label="Fresh from local kitchens">
-              <span>FRESH FROM</span>
-              <strong>LOCAL</strong>
-              <span>KITCHENS</span>
+            <div
+              className="home__hero-exploded"
+              ref={sceneRef}
+              role="group"
+              aria-label="Kenyan favourites from local kitchens"
+            >
+              <div className="home__hero-burst" aria-hidden="true" />
+              <figure
+                className="home__exploded-dish home__exploded-dish--nyama"
+                data-spread-x="-0.31"
+                data-spread-y="-0.24"
+                data-spread-rotation="-18"
+                data-spread-scale="0.94"
+                data-stack-x="-14"
+                data-stack-y="-10"
+                data-stack-rotation="-4"
+                data-stack-scale="0.82"
+              >
+                <img src={nyamaChomaImage} alt="Nyama choma grilling over hot coals" />
+                <figcaption>Nyama choma</figcaption>
+              </figure>
+              <figure
+                className="home__exploded-dish home__exploded-dish--goat"
+                data-spread-x="-0.02"
+                data-spread-y="0.02"
+                data-spread-rotation="15"
+                data-spread-scale="1.04"
+                data-stack-x="0"
+                data-stack-y="0"
+                data-stack-rotation="2"
+                data-stack-scale="0.84"
+              >
+                <img src={goatChapatiImage} alt="Goat served with chapati and greens" />
+                <figcaption>Goat · chapati · greens</figcaption>
+              </figure>
+              <figure
+                className="home__exploded-dish home__exploded-dish--pilau"
+                data-spread-x="0.31"
+                data-spread-y="0.24"
+                data-spread-rotation="-12"
+                data-spread-scale="0.94"
+                data-stack-x="14"
+                data-stack-y="10"
+                data-stack-rotation="-3"
+                data-stack-scale="0.82"
+              >
+                <img src={pilauImage} alt="Pilau served with beans and chapati" />
+                <figcaption>Pilau &amp; chapati</figcaption>
+              </figure>
+              <div className="home__hero-sticker" aria-label="Fresh from local kitchens">
+                <span>FRESH FROM</span>
+                <strong>LOCAL</strong>
+                <span>KITCHENS</span>
+              </div>
             </div>
-          </div>
 
-          <Link className="home__hero-rider" to={pathForRole('rider')}>
-            Want to ride with us? <strong>Join as a rider ↗</strong>
-          </Link>
+            <Link className="home__hero-rider" to={pathForRole('rider')}>
+              Want to ride with us? <strong>Join as a rider ↗</strong>
+            </Link>
+            <span className="home__hero-scroll-cue" aria-hidden="true">
+              Scroll to watch the feast come together <span>↓</span>
+            </span>
+          </div>
         </section>
 
         <section
