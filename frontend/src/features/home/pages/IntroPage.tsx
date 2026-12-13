@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
+import ugaliFishImage from '../../../assets/images/kenyan-ugali-fish.jpg';
 import './IntroPage.css';
 
 const roles = [
@@ -19,7 +20,7 @@ export function IntroPage() {
           jiji<span>foods</span>
         </p>
         <div className="intro__plate">
-          <img src="/food.jpg" alt="A plate of Kenyan food" />
+          <img src={ugaliFishImage} alt="Kenyan ugali served with fried fish and kachumbari" />
         </div>
       </div>
 
