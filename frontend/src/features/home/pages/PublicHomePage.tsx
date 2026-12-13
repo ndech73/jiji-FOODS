@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
-import chapatiImage from '../../../assets/images/usman-yousaf-4GDW-Rt4BVQ-unsplash.jpg';
+import goatChapatiImage from '../../../assets/images/kenyan-goat-chapati.jpg';
+import nyamaChomaImage from '../../../assets/images/kenyan-nyama-choma.jpg';
+import pilauImage from '../../../assets/images/kenyan-pilau-chapati.jpg';
+import ugaliFishImage from '../../../assets/images/kenyan-ugali-fish.jpg';
 import './home.css';
 
 const foods = [
@@ -10,24 +13,32 @@ const foods = [
     category: 'FROM THE GRILL',
     name: 'Nyama choma',
     text: 'Smoky, slow-grilled goodness made for sharing.',
+    image: nyamaChomaImage,
+    alt: 'Kenyan nyama choma grilling over hot coals',
   },
   {
     number: '02',
     category: 'A KENYAN CLASSIC',
-    name: 'Pilau',
-    text: 'Fragrant spices, warm rice, and all the comfort.',
+    name: 'Pilau, beans & chapati',
+    text: 'Fragrant rice, saucy beans, and soft chapati.',
+    image: pilauImage,
+    alt: 'A Kenyan plate of pilau, beans and chapati',
   },
   {
     number: '03',
-    category: 'FRESH OFF THE PAN',
-    name: 'Chapati',
-    text: 'Soft, golden layers folded with a little love.',
+    category: 'A LOCAL COMFORT',
+    name: 'Goat, chapati & greens',
+    text: 'Tender goat, fresh greens, and chapati straight from the pan.',
+    image: goatChapatiImage,
+    alt: 'Fried goat served with chapati and green vegetables',
   },
   {
     number: '04',
-    category: 'CHAI-TIME FAVOURITE',
-    name: 'Mandazi',
-    text: 'A sweet, fluffy bite for the journey or the sofa.',
+    category: 'FROM THE COAST TO THE LAKE',
+    name: 'Ugali, fish & kachumbari',
+    text: 'A bright, satisfying plate with fresh Kenyan flavours.',
+    image: ugaliFishImage,
+    alt: 'Ugali, fried fish and kachumbari salad',
   },
 ];
 
@@ -81,6 +92,8 @@ export function PublicHomePage() {
   const pathForRole = (role: string) =>
     user ? dashboardPath(user.role) : `/register?role=${role}`;
   const homePath = user ? dashboardPath(user.role) : '/register?role=customer';
+  const nearbyFoodPath =
+    user?.role === 'CUSTOMER' ? '/customer/browse' : '/register?role=customer';
 
   return (
     <div className="home">
@@ -133,6 +146,9 @@ export function PublicHomePage() {
               <Link className="button button--light" to={pathForRole('vendor')}>
                 Sell with Jiji
               </Link>
+              <Link className="button button--nearby" to={nearbyFoodPath}>
+                <span aria-hidden="true">⌖</span> Find nearby food joints &amp; stores
+              </Link>
             </div>
             <div className="home__hero-note">
               <span className="home__hero-note-mark" aria-hidden="true">
@@ -142,19 +158,28 @@ export function PublicHomePage() {
             </div>
           </div>
 
-          <div className="home__hero-visual">
-            <div className="home__hero-halo" />
-            <figure className="home__hero-photo">
-              <img src={chapatiImage} alt="Freshly made Kenyan chapati" />
+          <div
+            className="home__hero-exploded"
+            role="group"
+            aria-label="Kenyan favourites from local kitchens"
+          >
+            <div className="home__hero-burst" aria-hidden="true" />
+            <figure className="home__exploded-dish home__exploded-dish--nyama">
+              <img src={nyamaChomaImage} alt="Nyama choma grilling over hot coals" />
+              <figcaption>Nyama choma</figcaption>
+            </figure>
+            <figure className="home__exploded-dish home__exploded-dish--goat">
+              <img src={goatChapatiImage} alt="Goat served with chapati and greens" />
+              <figcaption>Goat · chapati · greens</figcaption>
+            </figure>
+            <figure className="home__exploded-dish home__exploded-dish--pilau">
+              <img src={pilauImage} alt="Pilau served with beans and chapati" />
+              <figcaption>Pilau &amp; chapati</figcaption>
             </figure>
             <div className="home__hero-sticker" aria-label="Fresh from local kitchens">
               <span>FRESH FROM</span>
               <strong>LOCAL</strong>
               <span>KITCHENS</span>
-            </div>
-            <div className="home__hero-caption">
-              <span>THE JIJI TABLE</span>
-              <strong>Good things are cooking.</strong>
             </div>
           </div>
 
@@ -188,7 +213,10 @@ export function PublicHomePage() {
           <div className="home__food-grid">
             {foods.map((food) => (
               <article className="home__food-card" key={food.name}>
-                <span className="home__food-number">{food.number}</span>
+                <div className="home__food-image">
+                  <img src={food.image} alt={food.alt} loading="lazy" />
+                  <span className="home__food-number">{food.number}</span>
+                </div>
                 <span className="home__food-category">{food.category}</span>
                 <h3>{food.name}</h3>
                 <p>{food.text}</p>
@@ -200,9 +228,9 @@ export function PublicHomePage() {
           </div>
 
           <div className="home__food-cta">
-            <p>Feeling hungry already?</p>
-            <Link className="button button--primary" to={pathForRole('customer')}>
-              Find food near you <span aria-hidden="true">↗</span>
+            <p>Ready to discover kitchens and stores around you?</p>
+            <Link className="button button--primary" to={nearbyFoodPath}>
+              Browse nearby food <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </section>
@@ -293,6 +321,76 @@ export function PublicHomePage() {
           jiji<span>foods</span>
         </Link>
         <p>Local flavour, delivered with care.</p>
+        <details className="home__photo-credits">
+          <summary>Food photo credits</summary>
+          <ul>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Nyama_Choma_(BBQ_the_Kenyan_way).jpg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Nyama Choma — Shyqo
+              </a>
+              {' · '}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                CC BY-SA 4.0
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Fried_Goat_Chapati_Veges_Spices.jpg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Fried goat, chapati &amp; greens — Bswitaba
+              </a>
+              {' · '}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                CC BY-SA 4.0
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Pilau,_beans_%26_chapati.jpg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Pilau, beans &amp; chapati — Teddykip
+              </a>
+              {' · '}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                CC BY-SA 4.0
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://unsplash.com/photos/a-plate-of-food-sJAHun5GHMo"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Ugali, fish &amp; kachumbari — Keesha&apos;s Kitchen
+              </a>
+              {' · '}
+              <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">
+                Unsplash License
+              </a>
+            </li>
+          </ul>
+          <p>Images displayed with CSS crops; source files are unmodified.</p>
+        </details>
         <span>© {new Date().getFullYear()} Jiji Foods</span>
       </footer>
     </div>
