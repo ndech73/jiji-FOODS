@@ -32,9 +32,21 @@ const foods = [
 ];
 
 const steps = [
-  { number: '01', title: 'Find your flavour', text: 'Explore kitchens and makers near you.' },
-  { number: '02', title: 'Place your order', text: 'Choose your favourites and order in a few taps.' },
-  { number: '03', title: 'Enjoy the good stuff', text: 'A local rider brings it straight to your door.' },
+  {
+    number: '01',
+    title: 'Find your flavour',
+    text: 'Explore kitchens and makers near you.',
+  },
+  {
+    number: '02',
+    title: 'Place your order',
+    text: 'Choose your favourites and order in a few taps.',
+  },
+  {
+    number: '03',
+    title: 'Enjoy the good stuff',
+    text: 'A local rider brings it straight to your door.',
+  },
 ];
 
 const roles = [
@@ -111,8 +123,8 @@ export function PublicHomePage() {
               table is <em>ready.</em>
             </h1>
             <p>
-              From smoky nyama choma to soft, fresh chapati — discover the local
-              food you love, made by people in your community.
+              From smoky nyama choma to soft, fresh chapati — discover the local food
+              you love, made by people in your community.
             </p>
             <div className="home__hero-actions">
               <Link className="button button--primary" to={pathForRole('customer')}>
@@ -151,10 +163,16 @@ export function PublicHomePage() {
           </Link>
         </section>
 
-        <section className="home__food-section" id="foods" aria-labelledby="foods-title">
+        <section
+          className="home__food-section"
+          id="foods"
+          aria-labelledby="foods-title"
+        >
           <div className="home__section-heading">
             <div>
-              <span className="home__eyebrow home__eyebrow--dark">A little taste of home</span>
+              <span className="home__eyebrow home__eyebrow--dark">
+                A little taste of home
+              </span>
               <h2 id="foods-title">
                 Kenyan favourites,
                 <br />
@@ -162,8 +180,8 @@ export function PublicHomePage() {
               </h2>
             </div>
             <p>
-              Comfort food, something new, or a treat just because. Your local
-              kitchens are ready when you are.
+              Comfort food, something new, or a treat just because. Your local kitchens
+              are ready when you are.
             </p>
           </div>
 
@@ -197,7 +215,9 @@ export function PublicHomePage() {
               <br />
               <em>to your table.</em>
             </h2>
-            <p>Three simple steps between you and the meal you have been thinking about.</p>
+            <p>
+              Three simple steps between you and the meal you have been thinking about.
+            </p>
             <Link className="home__text-link" to={pathForRole('customer')}>
               Start exploring <span aria-hidden="true">↗</span>
             </Link>
@@ -217,13 +237,18 @@ export function PublicHomePage() {
 
         <section className="home__join" id="join" aria-labelledby="join-title">
           <div className="home__join-heading">
-            <span className="home__eyebrow home__eyebrow--dark">There is a place for you</span>
+            <span className="home__eyebrow home__eyebrow--dark">
+              There is a place for you
+            </span>
             <h2 id="join-title">
               One community.
               <br />
               <em>Three ways to belong.</em>
             </h2>
-            <p>Bring your appetite, your kitchen, or your wheels. Let’s make good things happen.</p>
+            <p>
+              Bring your appetite, your kitchen, or your wheels. Let’s make good things
+              happen.
+            </p>
           </div>
           <div className="home__role-grid">
             {roles.map((item) => (
