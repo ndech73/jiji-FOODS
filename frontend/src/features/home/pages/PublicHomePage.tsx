@@ -156,12 +156,12 @@ export function PublicHomePage() {
     updateAnimation();
     window.addEventListener('scroll', scheduleAnimation, { passive: true });
     window.addEventListener('resize', scheduleAnimation);
-    motionPreference.addEventListener('change', scheduleAnimation);
+    motionPreference.addEventListener('change', updateAnimation);
 
     return () => {
       window.removeEventListener('scroll', scheduleAnimation);
       window.removeEventListener('resize', scheduleAnimation);
-      motionPreference.removeEventListener('change', scheduleAnimation);
+      motionPreference.removeEventListener('change', updateAnimation);
       if (frame) window.cancelAnimationFrame(frame);
       hero.classList.remove('home__hero--scroll-ready');
     };
