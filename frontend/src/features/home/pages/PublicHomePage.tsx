@@ -123,6 +123,7 @@ export function PublicHomePage() {
           ? Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / scrollDistance))
           : 0;
       const spread = Math.sin(progress * Math.PI);
+      const hover = Math.sin(progress * Math.PI * 2);
       const sceneWidth = scene.clientWidth;
       const sceneHeight = scene.clientHeight;
       const motionScale = window.matchMedia('(max-width: 700px)').matches ? 0.72 : 1;
@@ -133,10 +134,12 @@ export function PublicHomePage() {
           Number(dish.dataset.stackX) * (1 - spread);
         const y =
           Number(dish.dataset.spreadY) * sceneHeight * motionScale * spread +
-          Number(dish.dataset.stackY) * (1 - spread);
+          Number(dish.dataset.stackY) * (1 - spread) +
+          Number(dish.dataset.hoverY) * sceneHeight * motionScale * hover;
         const depth =
           Number(dish.dataset.spreadDepth) * motionScale * spread +
-          Number(dish.dataset.stackDepth) * (1 - spread);
+          Number(dish.dataset.stackDepth) * (1 - spread) +
+          Number(dish.dataset.hoverDepth) * motionScale * hover;
         const rotation =
           Number(dish.dataset.spreadRotation) * spread +
           Number(dish.dataset.stackRotation) * (1 - spread);
@@ -259,6 +262,8 @@ export function PublicHomePage() {
                 data-spread-depth="-55"
                 data-spread-rotation="-16"
                 data-spread-scale="0.97"
+                data-hover-y="-0.03"
+                data-hover-depth="18"
                 data-stack-x="-14"
                 data-stack-y="-10"
                 data-stack-depth="-35"
@@ -275,6 +280,8 @@ export function PublicHomePage() {
                 data-spread-depth="15"
                 data-spread-rotation="17"
                 data-spread-scale="1.04"
+                data-hover-y="0.035"
+                data-hover-depth="85"
                 data-stack-x="0"
                 data-stack-y="0"
                 data-stack-depth="0"
@@ -291,6 +298,8 @@ export function PublicHomePage() {
                 data-spread-depth="110"
                 data-spread-rotation="-22"
                 data-spread-scale="1.12"
+                data-hover-y="-0.025"
+                data-hover-depth="-22"
                 data-stack-x="14"
                 data-stack-y="10"
                 data-stack-depth="35"
