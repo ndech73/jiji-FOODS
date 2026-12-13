@@ -1,5 +1,5 @@
 .home {
-  overflow: hidden;
+  overflow-x: clip;
   color: var(--ink);
   background: var(--cream);
 }
@@ -197,10 +197,6 @@
   isolation: isolate;
 }
 
-.home__hero--scroll-ready .home__hero-exploded {
-  --scroll-pulse: 0;
-}
-
 .home__hero-burst {
   position: absolute;
   z-index: -1;
@@ -236,8 +232,7 @@
   );
   background: #c5813f;
   opacity: 0.8;
-  transform: rotate(calc(8deg + var(--scroll-pulse, 0) * 22deg))
-    scale(calc(0.94 + var(--scroll-pulse, 0) * 0.12));
+  transform: rotate(var(--burst-rotation, 8deg)) scale(var(--burst-scale, 1));
 }
 
 .home__exploded-dish {
