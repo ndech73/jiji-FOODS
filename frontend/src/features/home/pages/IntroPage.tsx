@@ -20,7 +20,10 @@ export function IntroPage() {
           jiji<span>foods</span>
         </p>
         <div className="intro__plate">
-          <img src={ugaliFishImage} alt="Kenyan ugali served with fried fish and kachumbari" />
+          <img
+            src={ugaliFishImage}
+            alt="Kenyan ugali served with fried fish and kachumbari"
+          />
         </div>
       </div>
 
@@ -32,7 +35,10 @@ export function IntroPage() {
         </h1>
 
         {user ? (
-          <Link className="button button--primary button--wide" to={dashboardPath(user.role)}>
+          <Link
+            className="button button--primary button--wide"
+            to={dashboardPath(user.role)}
+          >
             My dashboard
           </Link>
         ) : (
