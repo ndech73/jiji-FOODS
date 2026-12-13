@@ -100,7 +100,7 @@ export function PublicHomePage() {
 
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const dishes = Array.from(
-      scene.querySelectorAll<HTMLElement>('.home__exploded-dish')
+      scene.querySelectorAll<HTMLElement>('.home__exploded-dish'),
     );
     let frame = 0;
 
@@ -118,10 +118,7 @@ export function PublicHomePage() {
       const scrollDistance = hero.offsetHeight - stage.offsetHeight;
       const progress =
         scrollDistance > 0
-          ? Math.max(
-              0,
-              Math.min(1, -hero.getBoundingClientRect().top / scrollDistance)
-            )
+          ? Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / scrollDistance))
           : 0;
       const spread = Math.sin(progress * Math.PI);
       const sceneWidth = scene.clientWidth;
@@ -206,11 +203,7 @@ export function PublicHomePage() {
       </header>
 
       <main>
-        <section
-          className="home__hero"
-          aria-labelledby="home-hero-title"
-          ref={heroRef}
-        >
+        <section className="home__hero" aria-labelledby="home-hero-title" ref={heroRef}>
           <div className="home__hero-stage">
             <div className="home__hero-copy">
               <span className="home__eyebrow">
@@ -293,7 +286,10 @@ export function PublicHomePage() {
                 <img src={pilauImage} alt="Pilau served with beans and chapati" />
                 <figcaption>Pilau &amp; chapati</figcaption>
               </figure>
-              <div className="home__hero-sticker" aria-label="Fresh from local kitchens">
+              <div
+                className="home__hero-sticker"
+                aria-label="Fresh from local kitchens"
+              >
                 <span>FRESH FROM</span>
                 <strong>LOCAL</strong>
                 <span>KITCHENS</span>
