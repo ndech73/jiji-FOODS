@@ -245,7 +245,7 @@
   height: 220px;
   overflow: hidden;
   margin: 0;
-  border: 7px solid var(--cream);
+  border: 0;
   border-radius: 22px;
   background: #d4b98e;
   box-shadow: 0 28px 60px rgb(0 0 0 / 30%);
@@ -1118,7 +1118,6 @@
   }
 
   .home__exploded-dish {
-    border-width: 5px;
     border-radius: 16px;
   }
 
