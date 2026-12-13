@@ -347,6 +347,13 @@ h3 {
   text-align: right;
 }
 
+@media (max-width: 340px) {
+  html,
+  body {
+    min-width: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
