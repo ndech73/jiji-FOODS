@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
@@ -90,91 +90,34 @@ const roles = [
 
 export function PublicHomePage() {
   const { user } = useAuth();
-  const heroRef = useRef<HTMLElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
+  const [activeHeroFoodIndex, setActiveHeroFoodIndex] = useState(0);
 
   useEffect(() => {
-    const hero = heroRef.current;
-    const scene = sceneRef.current;
-    if (!hero || !scene) return;
-
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const dishes = Array.from(
-      scene.querySelectorAll<HTMLElement>('.home__exploded-dish'),
-    );
-    let frame = 0;
+    let interval: number | undefined;
 
-    const updateAnimation = () => {
-      frame = 0;
+    const updateAutoplay = () => {
       if (motionPreference.matches) {
-        hero.classList.remove('home__hero--scroll-ready');
-        hero.classList.add('home__hero--reduced-motion');
+        if (interval !== undefined) {
+          window.clearInterval(interval);
+          interval = undefined;
+        }
         return;
       }
 
-      hero.classList.remove('home__hero--reduced-motion');
-      hero.classList.add('home__hero--scroll-ready');
-      const stage = hero.firstElementChild;
-      if (!(stage instanceof HTMLElement)) return;
-
-      const scrollDistance = hero.offsetHeight - stage.offsetHeight;
-      const progress =
-        scrollDistance > 0
-          ? Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / scrollDistance))
-          : 0;
-      const spread = Math.sin(progress * Math.PI);
-      const hover = Math.sin(progress * Math.PI * 2);
-      const sceneWidth = scene.clientWidth;
-      const sceneHeight = scene.clientHeight;
-      const motionScale = window.matchMedia('(max-width: 700px)').matches ? 0.72 : 1;
-
-      dishes.forEach((dish) => {
-        const x =
-          Number(dish.dataset.spreadX) * sceneWidth * motionScale * spread +
-          Number(dish.dataset.stackX) * (1 - spread);
-        const y =
-          Number(dish.dataset.spreadY) * sceneHeight * motionScale * spread +
-          Number(dish.dataset.stackY) * (1 - spread) +
-          Number(dish.dataset.hoverY) * sceneHeight * motionScale * hover;
-        const depth =
-          Number(dish.dataset.spreadDepth) * motionScale * spread +
-          Number(dish.dataset.stackDepth) * (1 - spread) +
-          Number(dish.dataset.hoverDepth) * motionScale * hover;
-        const rotation =
-          Number(dish.dataset.spreadRotation) * spread +
-          Number(dish.dataset.stackRotation) * (1 - spread);
-        const scale =
-          1 +
-          (Number(dish.dataset.spreadScale) - 1) * spread +
-          (Number(dish.dataset.stackScale) - 1) * (1 - spread);
-
-        dish.style.setProperty('--scroll-x', `${x}px`);
-        dish.style.setProperty('--scroll-y', `${y}px`);
-        dish.style.setProperty('--scroll-depth', `${depth}px`);
-        dish.style.setProperty('--scroll-rotation', `${rotation}deg`);
-        dish.style.setProperty('--scroll-scale', String(scale));
-      });
-
-      scene.style.setProperty('--burst-rotation', `${8 + progress * 48}deg`);
-      scene.style.setProperty('--burst-scale', String(0.94 + spread * 0.12));
+      if (interval === undefined) {
+        interval = window.setInterval(() => {
+          setActiveHeroFoodIndex((current) => (current + 1) % foods.length);
+        }, 2000);
+      }
     };
 
-    const scheduleAnimation = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateAnimation);
-    };
-
-    updateAnimation();
-    window.addEventListener('scroll', scheduleAnimation, { passive: true });
-    window.addEventListener('resize', scheduleAnimation);
-    motionPreference.addEventListener('change', updateAnimation);
+    updateAutoplay();
+    motionPreference.addEventListener('change', updateAutoplay);
 
     return () => {
-      window.removeEventListener('scroll', scheduleAnimation);
-      window.removeEventListener('resize', scheduleAnimation);
-      motionPreference.removeEventListener('change', updateAnimation);
-      if (frame) window.cancelAnimationFrame(frame);
-      hero.classList.remove('home__hero--scroll-ready');
-      hero.classList.remove('home__hero--reduced-motion');
+      motionPreference.removeEventListener('change', updateAutoplay);
+      if (interval !== undefined) window.clearInterval(interval);
     };
   }, []);
 
