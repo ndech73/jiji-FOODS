@@ -1091,6 +1091,10 @@
     height: 105px;
   }
 
+  .home__hero--scroll-ready .home__hero-scroll-cue {
+    bottom: 2.5rem;
+  }
+
   .home__exploded-dish figcaption {
     bottom: 0.4rem;
     left: 0.4rem;
