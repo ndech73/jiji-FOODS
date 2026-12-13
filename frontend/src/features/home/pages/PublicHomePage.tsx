@@ -324,13 +324,7 @@ export function PublicHomePage() {
               preserveAspectRatio="none"
             >
               <defs>
-                <linearGradient
-                  id="home-hero-wave-blend"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
+                <linearGradient id="home-hero-wave-blend" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#253b32" />
                   <stop offset="38%" stopColor="#6d7a68" />
                   <stop offset="72%" stopColor="#c8c8ad" />

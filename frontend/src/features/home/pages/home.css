@@ -320,8 +320,8 @@
 }
 
 .home__hero--reduced-motion .home__exploded-dish--nyama {
-  transform: translate3d(calc(-50% - 14px), calc(-50% - 10px), -35px)
-    rotateZ(-4deg) scale(0.82);
+  transform: translate3d(calc(-50% - 14px), calc(-50% - 10px), -35px) rotateZ(-4deg)
+    scale(0.82);
 }
 
 .home__hero--reduced-motion .home__exploded-dish--goat {
@@ -329,8 +329,8 @@
 }
 
 .home__hero--reduced-motion .home__exploded-dish--pilau {
-  transform: translate3d(calc(-50% + 14px), calc(-50% + 10px), 35px)
-    rotateZ(-3deg) scale(0.82);
+  transform: translate3d(calc(-50% + 14px), calc(-50% + 10px), 35px) rotateZ(-3deg)
+    scale(0.82);
 }
 
 .home__hero--reduced-motion .home__hero-burst {
