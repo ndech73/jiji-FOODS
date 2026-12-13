@@ -148,7 +148,8 @@ export function PublicHomePage() {
         dish.style.setProperty('--scroll-scale', String(scale));
       });
 
-      scene.style.setProperty('--scroll-pulse', String(spread));
+      scene.style.setProperty('--burst-rotation', `${8 + spread * 22}deg`);
+      scene.style.setProperty('--burst-scale', String(0.94 + spread * 0.12));
     };
 
     const scheduleAnimation = () => {
