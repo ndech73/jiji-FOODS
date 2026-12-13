@@ -254,8 +254,8 @@ export function PublicHomePage() {
               <div className="home__hero-burst" aria-hidden="true" />
               <figure
                 className="home__exploded-dish home__exploded-dish--nyama"
-                data-spread-x="-0.25"
-                data-spread-y="-0.3"
+                data-spread-x="-0.22"
+                data-spread-y="-0.22"
                 data-spread-depth="-55"
                 data-spread-rotation="-16"
                 data-spread-scale="0.97"
@@ -270,8 +270,8 @@ export function PublicHomePage() {
               </figure>
               <figure
                 className="home__exploded-dish home__exploded-dish--goat"
-                data-spread-x="0.06"
-                data-spread-y="0.3"
+                data-spread-x="0.07"
+                data-spread-y="0.28"
                 data-spread-depth="15"
                 data-spread-rotation="17"
                 data-spread-scale="1.04"
@@ -286,7 +286,7 @@ export function PublicHomePage() {
               </figure>
               <figure
                 className="home__exploded-dish home__exploded-dish--pilau"
-                data-spread-x="0.18"
+                data-spread-x="0.26"
                 data-spread-y="-0.12"
                 data-spread-depth="110"
                 data-spread-rotation="-22"
