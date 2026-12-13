@@ -108,9 +108,11 @@ export function PublicHomePage() {
       frame = 0;
       if (motionPreference.matches) {
         hero.classList.remove('home__hero--scroll-ready');
+        hero.classList.add('home__hero--reduced-motion');
         return;
       }
 
+      hero.classList.remove('home__hero--reduced-motion');
       hero.classList.add('home__hero--scroll-ready');
       const stage = hero.firstElementChild;
       if (!(stage instanceof HTMLElement)) return;
@@ -123,14 +125,18 @@ export function PublicHomePage() {
       const spread = Math.sin(progress * Math.PI);
       const sceneWidth = scene.clientWidth;
       const sceneHeight = scene.clientHeight;
+      const motionScale = window.matchMedia('(max-width: 700px)').matches ? 0.72 : 1;
 
       dishes.forEach((dish) => {
         const x =
-          Number(dish.dataset.spreadX) * sceneWidth * spread +
+          Number(dish.dataset.spreadX) * sceneWidth * motionScale * spread +
           Number(dish.dataset.stackX) * (1 - spread);
         const y =
-          Number(dish.dataset.spreadY) * sceneHeight * spread +
+          Number(dish.dataset.spreadY) * sceneHeight * motionScale * spread +
           Number(dish.dataset.stackY) * (1 - spread);
+        const depth =
+          Number(dish.dataset.spreadDepth) * motionScale * spread +
+          Number(dish.dataset.stackDepth) * (1 - spread);
         const rotation =
           Number(dish.dataset.spreadRotation) * spread +
           Number(dish.dataset.stackRotation) * (1 - spread);
@@ -141,11 +147,12 @@ export function PublicHomePage() {
 
         dish.style.setProperty('--scroll-x', `${x}px`);
         dish.style.setProperty('--scroll-y', `${y}px`);
+        dish.style.setProperty('--scroll-depth', `${depth}px`);
         dish.style.setProperty('--scroll-rotation', `${rotation}deg`);
         dish.style.setProperty('--scroll-scale', String(scale));
       });
 
-      scene.style.setProperty('--burst-rotation', `${8 + spread * 22}deg`);
+      scene.style.setProperty('--burst-rotation', `${8 + progress * 48}deg`);
       scene.style.setProperty('--burst-scale', String(0.94 + spread * 0.12));
     };
 
@@ -164,6 +171,7 @@ export function PublicHomePage() {
       motionPreference.removeEventListener('change', updateAnimation);
       if (frame) window.cancelAnimationFrame(frame);
       hero.classList.remove('home__hero--scroll-ready');
+      hero.classList.remove('home__hero--reduced-motion');
     };
   }, []);
 
@@ -246,12 +254,14 @@ export function PublicHomePage() {
               <div className="home__hero-burst" aria-hidden="true" />
               <figure
                 className="home__exploded-dish home__exploded-dish--nyama"
-                data-spread-x="-0.31"
-                data-spread-y="-0.24"
-                data-spread-rotation="-18"
-                data-spread-scale="0.94"
+                data-spread-x="-0.25"
+                data-spread-y="-0.3"
+                data-spread-depth="-55"
+                data-spread-rotation="-16"
+                data-spread-scale="0.97"
                 data-stack-x="-14"
                 data-stack-y="-10"
+                data-stack-depth="-35"
                 data-stack-rotation="-4"
                 data-stack-scale="0.82"
               >
@@ -260,12 +270,14 @@ export function PublicHomePage() {
               </figure>
               <figure
                 className="home__exploded-dish home__exploded-dish--goat"
-                data-spread-x="-0.02"
-                data-spread-y="0.02"
-                data-spread-rotation="15"
+                data-spread-x="0.06"
+                data-spread-y="0.3"
+                data-spread-depth="15"
+                data-spread-rotation="17"
                 data-spread-scale="1.04"
                 data-stack-x="0"
                 data-stack-y="0"
+                data-stack-depth="0"
                 data-stack-rotation="2"
                 data-stack-scale="0.84"
               >
@@ -274,12 +286,14 @@ export function PublicHomePage() {
               </figure>
               <figure
                 className="home__exploded-dish home__exploded-dish--pilau"
-                data-spread-x="0.31"
-                data-spread-y="0.24"
-                data-spread-rotation="-12"
-                data-spread-scale="0.94"
+                data-spread-x="0.18"
+                data-spread-y="-0.12"
+                data-spread-depth="110"
+                data-spread-rotation="-22"
+                data-spread-scale="1.12"
                 data-stack-x="14"
                 data-stack-y="10"
+                data-stack-depth="35"
                 data-stack-rotation="-3"
                 data-stack-scale="0.82"
               >
@@ -302,6 +316,32 @@ export function PublicHomePage() {
             <span className="home__hero-scroll-cue" aria-hidden="true">
               Scroll to watch the feast come together <span>↓</span>
             </span>
+            <svg
+              className="home__hero-wave"
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 1440 180"
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient
+                  id="home-hero-wave-blend"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor="#253b32" />
+                  <stop offset="38%" stopColor="#6d7a68" />
+                  <stop offset="72%" stopColor="#c8c8ad" />
+                  <stop offset="100%" stopColor="#ede3d0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0 64 C170 120 275 40 430 65 C610 94 720 150 900 108 C1090 64 1170 5 1325 47 C1370 60 1405 76 1440 83 L1440 180 L0 180 Z"
+                fill="url(#home-hero-wave-blend)"
+              />
+            </svg>
           </div>
         </section>
 
