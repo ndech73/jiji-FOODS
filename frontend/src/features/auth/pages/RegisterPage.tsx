@@ -6,9 +6,11 @@ import { isUserRole } from '../../../types/auth';
 import type { UserRole } from '../../../types/auth';
 import { Notice } from '../../../components/shared/Notice';
 import { AuthFrame } from '../components/AuthFrame';
+import { PasswordChecklist } from '../components/PasswordChecklist';
 import { RolePicker } from '../components/RolePicker';
 import { SocialButtons } from '../components/SocialButtons';
 import { register } from '../auth.service';
+import { validateEmail, validateName, validatePassword } from '../validation';
 import './auth.css';
 
 export function RegisterPage() {
@@ -45,8 +47,14 @@ export function RegisterPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    if (password !== confirmPassword) {
-      setError('Your passwords do not match.');
+
+    const problem =
+      validateName(name) ||
+      validateEmail(email) ||
+      validatePassword(password) ||
+      (password !== confirmPassword ? 'Your passwords do not match.' : '');
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -58,9 +66,6 @@ export function RegisterPage() {
         password,
         role,
       });
-      if (response.user.role !== role) {
-        throw new Error('The server did not create an account with the selected role.');
-      }
       signIn(response);
       navigate(dashboardPath(response.user.role), { replace: true });
     } catch (requestError) {
@@ -90,6 +95,7 @@ export function RegisterPage() {
             autoComplete="name"
             value={name}
             onChange={(event) => setName(event.target.value)}
+            maxLength={100}
             placeholder="Your name"
             required
           />
@@ -112,11 +118,12 @@ export function RegisterPage() {
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            minLength={8}
-            placeholder="At least 8 characters"
+            maxLength={72}
+            placeholder="Make it strong"
             required
           />
         </label>
+        <PasswordChecklist password={password} />
         <label>
           Confirm password
           <input
@@ -124,7 +131,7 @@ export function RegisterPage() {
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
-            minLength={8}
+            maxLength={72}
             placeholder="Enter your password again"
             required
           />
