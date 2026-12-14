@@ -8,8 +8,9 @@ import {
   type ReactNode,
 } from 'react';
 import type { AuthResponse, AuthUser } from '../../types/auth';
-import { ApiRequestError, setAccessToken } from '../../services/api';
+import { setAccessToken } from '../../services/api';
 import { refreshSession, revokeSession } from '../../features/auth/auth.service';
+import { supabase } from '../../features/auth/supabase';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -29,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+
     refreshSession()
       .then((session) => {
         if (active && session) {
@@ -37,12 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       })
       .catch((error: unknown) => {
-        setAccessToken(null);
-        if (active && !(error instanceof ApiRequestError && error.status === 401)) {
+        if (active) {
           setSessionError(
-            error instanceof Error
-              ? `Unable to restore your session: ${error.message}`
-              : 'Unable to restore your session.',
+            error instanceof Error ? error.message : 'Unable to restore your session.',
           );
         }
       })
@@ -50,8 +49,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (active) setIsReady(true);
       });
 
+    // Keeps the token fresh, and notices sign-outs in other tabs
+    const listener = supabase?.auth.onAuthStateChange((event, session) => {
+      if (event === 'TOKEN_REFRESHED' && session) {
+        setAccessToken(session.access_token);
+      }
+      if (event === 'SIGNED_OUT') {
+        setAccessToken(null);
+        setUser(null);
+      }
+    });
+
     return () => {
       active = false;
+      listener?.data.subscription.unsubscribe();
     };
   }, []);
 
@@ -75,8 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error: unknown) {
       setSessionError(
         error instanceof Error
-          ? `You were signed out, but the server could not revoke the session: ${error.message}`
-          : 'You were signed out, but the server could not revoke the session.',
+          ? `Sign out had a problem: ${error.message}`
+          : 'Sign out had a problem.',
       );
     }
   }, []);
