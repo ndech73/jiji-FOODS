@@ -2,18 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
-import { isUserRole, userRoles } from '../../../types/auth';
+import { isUserRole } from '../../../types/auth';
 import type { UserRole } from '../../../types/auth';
 import { Notice } from '../../../components/shared/Notice';
 import { AuthFrame } from '../components/AuthFrame';
+import { RolePicker } from '../components/RolePicker';
+import { SocialButtons } from '../components/SocialButtons';
 import { register } from '../auth.service';
 import './auth.css';
-
-const roleLabels: Record<UserRole, string> = {
-  CUSTOMER: 'Customer',
-  VENDOR: 'Vendor',
-  RIDER: 'Rider',
-};
 
 export function RegisterPage() {
   const { user, isReady, sessionError, signIn } = useAuth();
@@ -81,27 +77,13 @@ export function RegisterPage() {
   return (
     <AuthFrame
       eyebrow="Join the table"
-      title="Create your account"
-      description="Choose how you would like to take part in the Jiji Foods community."
+      title="Create account"
+      description="Pick how you want to join Jiji Foods."
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {sessionError && <Notice tone="error">{sessionError}</Notice>}
-        <label>
-          I am joining as a
-          <select
-            value={role}
-            onChange={(event) => {
-              const nextRole = event.target.value;
-              if (isUserRole(nextRole)) setRole(nextRole);
-            }}
-          >
-            {userRoles.map((userRole) => (
-              <option key={userRole} value={userRole}>
-                {roleLabels[userRole]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <RolePicker legend="I am joining as a" value={role} onChange={setRole} />
+        <SocialButtons role={role} />
         <label>
           Full name
           <input
