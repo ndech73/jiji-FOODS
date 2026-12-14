@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
@@ -6,6 +5,7 @@ import goatChapatiImage from '../../../assets/images/kenyan-goat-chapati.jpg';
 import nyamaChomaImage from '../../../assets/images/kenyan-nyama-choma.jpg';
 import pilauImage from '../../../assets/images/kenyan-pilau-chapati.jpg';
 import ugaliFishImage from '../../../assets/images/kenyan-ugali-fish.jpg';
+import { HeroSlideshow } from './HeroSlideShow';
 import './home.css';
 
 const foods = [
@@ -90,36 +90,6 @@ const roles = [
 
 export function PublicHomePage() {
   const { user } = useAuth();
-  const [activeHeroFoodIndex, setActiveHeroFoodIndex] = useState(0);
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let interval: number | undefined;
-
-    const updateAutoplay = () => {
-      if (motionPreference.matches) {
-        if (interval !== undefined) {
-          window.clearInterval(interval);
-          interval = undefined;
-        }
-        return;
-      }
-
-      if (interval === undefined) {
-        interval = window.setInterval(() => {
-          setActiveHeroFoodIndex((current) => (current + 1) % foods.length);
-        }, 2000);
-      }
-    };
-
-    updateAutoplay();
-    motionPreference.addEventListener('change', updateAutoplay);
-
-    return () => {
-      motionPreference.removeEventListener('change', updateAutoplay);
-      if (interval !== undefined) window.clearInterval(interval);
-    };
-  }, []);
 
   const pathForRole = (role: string) =>
     user ? dashboardPath(user.role) : `/register?role=${role}`;
@@ -157,7 +127,7 @@ export function PublicHomePage() {
       </header>
 
       <main>
-        <section className="home__hero" aria-labelledby="home-hero-title" ref={heroRef}>
+        <section className="home__hero" aria-labelledby="home-hero-title">
           <div className="home__hero-stage">
             <div className="home__hero-copy">
               <span className="home__eyebrow">
@@ -193,65 +163,11 @@ export function PublicHomePage() {
 
             <div
               className="home__hero-exploded"
-              ref={sceneRef}
               role="group"
               aria-label="Kenyan favourites from local kitchens"
             >
               <div className="home__hero-burst" aria-hidden="true" />
-              <figure
-                className="home__exploded-dish home__exploded-dish--nyama"
-                data-spread-x="-0.22"
-                data-spread-y="-0.22"
-                data-spread-depth="-55"
-                data-spread-rotation="-16"
-                data-spread-scale="0.97"
-                data-hover-y="-0.03"
-                data-hover-depth="18"
-                data-stack-x="-14"
-                data-stack-y="-10"
-                data-stack-depth="-35"
-                data-stack-rotation="-4"
-                data-stack-scale="0.82"
-              >
-                <img src={nyamaChomaImage} alt="Nyama choma grilling over hot coals" />
-                <figcaption>Nyama choma</figcaption>
-              </figure>
-              <figure
-                className="home__exploded-dish home__exploded-dish--goat"
-                data-spread-x="0.07"
-                data-spread-y="0.28"
-                data-spread-depth="15"
-                data-spread-rotation="17"
-                data-spread-scale="1.04"
-                data-hover-y="0.035"
-                data-hover-depth="85"
-                data-stack-x="0"
-                data-stack-y="0"
-                data-stack-depth="0"
-                data-stack-rotation="2"
-                data-stack-scale="0.84"
-              >
-                <img src={goatChapatiImage} alt="Goat served with chapati and greens" />
-                <figcaption>Goat · chapati · greens</figcaption>
-              </figure>
-              <figure
-                className="home__exploded-dish home__exploded-dish--pilau"
-                data-spread-x="0.26"
-                data-spread-y="-0.12"
-                data-spread-depth="110"
-                data-spread-rotation="-22"
-                data-spread-scale="1.12"
-                data-hover-y="-0.025"
-                data-hover-depth="-22"
-                data-stack-x="14"
-                data-stack-y="10"
-                data-stack-depth="35"
-                data-stack-rotation="-3"
-                data-stack-scale="0.82"
-              >
-                <img src={pilauImage} alt="Pilau served with beans and chapati" />
-                <figcaption>Pilau &amp; chapati</figcaption>
-              </figure>
+              <HeroSlideshow slides={foods} />
               <div
                 className="home__hero-sticker"
                 aria-label="Fresh from local kitchens"
@@ -265,9 +181,6 @@ export function PublicHomePage() {
             <Link className="home__hero-rider" to={pathForRole('rider')}>
               Want to ride with us? <strong>Join as a rider ↗</strong>
             </Link>
-            <span className="home__hero-scroll-cue" aria-hidden="true">
-              Scroll to watch the feast come together <span>↓</span>
-            </span>
             <svg
               className="home__hero-wave"
               aria-hidden="true"
