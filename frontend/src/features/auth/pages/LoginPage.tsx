@@ -2,26 +2,23 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
-import { isUserRole, userRoles } from '../../../types/auth';
+import { isUserRole } from '../../../types/auth';
 import type { UserRole } from '../../../types/auth';
 import { Notice } from '../../../components/shared/Notice';
 import { AuthFrame } from '../components/AuthFrame';
+import { RolePicker } from '../components/RolePicker';
+import { SocialButtons } from '../components/SocialButtons';
 import { signIn } from '../auth.service';
 import './auth.css';
-
-const roleLabels: Record<UserRole, string> = {
-  CUSTOMER: 'Customer',
-  VENDOR: 'Vendor',
-  RIDER: 'Rider',
-};
 
 export function LoginPage() {
   const { user, isReady, sessionError, signIn: saveSession } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const requestedRole = searchParams.get('role')?.toUpperCase();
-  const initialRole = isUserRole(requestedRole) ? requestedRole : 'CUSTOMER';
-  const [role, setRole] = useState<UserRole>(initialRole);
+  const [role, setRole] = useState<UserRole>(
+    isUserRole(requestedRole) ? requestedRole : 'CUSTOMER',
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -52,7 +49,7 @@ export function LoginPage() {
       const response = await signIn({ email: email.trim(), password, role });
       if (response.user.role !== role) {
         throw new Error(
-          `This account is registered as a ${roleLabels[response.user.role].toLowerCase()}.`,
+          `This account is registered as a ${response.user.role.toLowerCase()}.`,
         );
       }
       saveSession(response);
@@ -71,27 +68,13 @@ export function LoginPage() {
   return (
     <AuthFrame
       eyebrow="Welcome back"
-      title="Sign in to your account"
-      description="Choose your account type, then continue with your email and password."
+      title="Sign in"
+      description="Good food is waiting for you."
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {sessionError && <Notice tone="error">{sessionError}</Notice>}
-        <label>
-          Account type
-          <select
-            value={role}
-            onChange={(event) => {
-              const nextRole = event.target.value;
-              if (isUserRole(nextRole)) setRole(nextRole);
-            }}
-          >
-            {userRoles.map((userRole) => (
-              <option key={userRole} value={userRole}>
-                {roleLabels[userRole]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <RolePicker legend="Sign in as" value={role} onChange={setRole} />
+        <SocialButtons role={role} />
         <label>
           Email address
           <input
@@ -114,10 +97,10 @@ export function LoginPage() {
             required
           />
         </label>
-        {error && <Notice tone="error">{error}</Notice>}
         <div className="auth-form__meta">
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
+        {error && <Notice tone="error">{error}</Notice>}
         <button className="button button--primary button--wide" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
