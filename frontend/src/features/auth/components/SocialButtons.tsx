@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { friendlyError } from '../errors';
 import { supabase } from '../supabase';
 import type { UserRole } from '../../../types/auth';
 
@@ -8,7 +9,7 @@ export function SocialButtons({ role }: { role: UserRole }) {
   async function continueWith(provider: 'google' | 'apple') {
     setError('');
     if (!supabase) {
-      setError('Social sign-in is not set up yet.');
+      setError('Social sign-in is not available right now.');
       return;
     }
 
@@ -16,7 +17,7 @@ export function SocialButtons({ role }: { role: UserRole }) {
       provider,
       options: { redirectTo: `${window.location.origin}/login?role=${role}` },
     });
-    if (authError) setError(authError.message);
+    if (authError) setError(friendlyError(authError));
   }
 
   return (
