@@ -14,15 +14,13 @@ enum UserRole {
 }
 
 model User {
-  id              String           @id @default(uuid()) @db.Uuid
+  id              String           @id @db.Uuid
   name            String           @db.VarChar(120)
   email           String           @unique @db.VarChar(320)
-  passwordHash    String           @db.VarChar(255)
   role            UserRole         @default(CUSTOMER)
   customerProfile CustomerProfile?
   vendorProfile   VendorProfile?
   riderProfile    RiderProfile?
-  refreshTokens   RefreshToken[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -75,18 +73,9 @@ model Restaurant {
   @@index([vendorProfileId])
 }
 
-model RefreshToken {
-  id                  String    @id @default(uuid()) @db.Uuid
-  userId              String    @db.Uuid
-  familyId            String    @db.Uuid
-  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash           String    @unique @db.Char(64)
-  expiresAt           DateTime
-  revokedAt           DateTime?
-  replacedByTokenHash String?   @db.Char(64)
-  createdAt           DateTime  @default(now())
-
-  @@index([userId, revokedAt])
-  @@index([familyId, revokedAt])
-  @@index([expiresAt])
+// Made by Supabase SQL. Listed here so Prisma never tries to delete it.
+model profiles {
+  id   String  @id @db.Uuid
+  name String?
+  role String?
 }
