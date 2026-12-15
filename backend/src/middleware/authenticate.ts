@@ -32,24 +32,29 @@ export const authenticate: RequestHandler = async (request, _response, next) => 
     next(new HttpError(503, 'Login check is unavailable. Please try again.'));
     return;
   }
-  const user = (await userResponse.json()) as { id: string };
+  const user = (await userResponse.json()) as { id: string; email: string };
 
   // 2. What is their role? Read it from the database, never from the browser
   const profileResponse = await askSupabase(
-    `/rest/v1/profiles?select=role&id=eq.${encodeURIComponent(user.id)}`,
+    `/rest/v1/profiles?select=name,role&id=eq.${encodeURIComponent(user.id)}`,
     token,
   );
   if (!profileResponse.ok) {
     next(new HttpError(503, 'Login check is unavailable. Please try again.'));
     return;
   }
-  const [profile] = (await profileResponse.json()) as { role: unknown }[];
+  const [profile] = (await profileResponse.json()) as { name: string; role: unknown }[];
 
   if (!isUserRole(profile?.role)) {
     next(new HttpError(403, 'Choose an account type first'));
     return;
   }
 
-  request.auth = { userId: user.id, role: profile.role };
+  request.auth = {
+    userId: user.id,
+    email: user.email,
+    name: profile.name,
+    role: profile.role,
+  };
   next();
 };
