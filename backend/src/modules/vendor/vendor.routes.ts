@@ -23,9 +23,19 @@ vendorRouter.put(
       throw new HttpError(401, 'Authentication is required');
     }
 
-    const profile = await prisma.vendorProfile.update({
-      where: { userId: request.auth.userId },
-      data: { storeName: request.body.storeName },
+    const { userId, email, name, role } = request.auth;
+    const { storeName } = request.body;
+
+    // First save: copy the Supabase user into our own tables
+    await prisma.user.upsert({
+      where: { id: userId },
+      create: { id: userId, email, name: name.slice(0, 120), role },
+      update: {},
+    });
+    const profile = await prisma.vendorProfile.upsert({
+      where: { userId },
+      create: { userId, storeName },
+      update: { storeName },
       select: { storeName: true },
     });
 
