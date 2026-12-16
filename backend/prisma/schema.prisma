@@ -65,12 +65,27 @@ model Restaurant {
   address         String?       @db.VarChar(300)
   city            String?       @db.VarChar(120)
   isActive        Boolean       @default(false)
+  meals           Meal[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   @@unique([vendorProfileId, slug])
   @@index([isActive, city])
   @@index([vendorProfileId])
+}
+
+model Meal {
+  id           String     @id @default(uuid()) @db.Uuid
+  restaurantId String     @db.Uuid
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String     @db.VarChar(120)
+  description  String     @default("") @db.VarChar(300)
+  priceKes     Int
+  isAvailable  Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([restaurantId])
 }
 
 // Made by Supabase SQL. Listed here so Prisma never tries to delete it.
