@@ -11,10 +11,10 @@ import {
   CustomerAddressesPage,
   CustomerCartPage,
   CustomerOverviewPage,
-  CustomerOrdersPage,
   CustomerPaymentsPage,
   CustomerProfilePage,
 } from '../features/customer/pages/CustomerPages';
+import { CustomerOrdersPage } from '../features/customer/pages/CustomerOrdersPage';
 import { CustomerBrowsePage } from '../features/customer/pages/CustomerBrowsePage';
 import { VendorLayout } from '../features/vendor/layout/VendorLayout';
 import {
