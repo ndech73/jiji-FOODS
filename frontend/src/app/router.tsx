@@ -21,9 +21,9 @@ import {
   VendorEarningsPage,
   VendorOrdersPage,
   VendorOverviewPage,
-  VendorProductsPage,
   VendorProfilePage,
 } from '../features/vendor/pages/VendorPages';
+import { VendorProductsPage } from '../features/vendor/pages/VendorProductPage';
 import { RiderLayout } from '../features/rider/layout/RiderLayout';
 import {
   RiderAvailabilityPage,
