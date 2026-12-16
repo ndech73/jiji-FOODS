@@ -1,7 +1,15 @@
+export interface Meal {
+  id: string;
+  name: string;
+  description: string;
+  priceKes: number;
+}
+
 export interface Restaurant {
   id: string | number;
   name: string;
   location?: string;
+  meals: Meal[];
 }
 
 export interface CustomerOrder {
