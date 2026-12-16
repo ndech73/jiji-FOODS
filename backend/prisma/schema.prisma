@@ -21,6 +21,7 @@ model User {
   customerProfile CustomerProfile?
   vendorProfile   VendorProfile?
   riderProfile    RiderProfile?
+  orders          Order[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
@@ -66,6 +67,7 @@ model Restaurant {
   city            String?       @db.VarChar(120)
   isActive        Boolean       @default(false)
   meals           Meal[]
+  orders          Order[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -86,6 +88,36 @@ model Meal {
   updatedAt    DateTime   @updatedAt
 
   @@index([restaurantId])
+}
+
+model Order {
+  id           String      @id @db.Uuid
+  customerId   String      @db.Uuid
+  customer     User        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  restaurantId String      @db.Uuid
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  status       String      @default("PENDING") @db.VarChar(30)
+  phone        String      @db.VarChar(20)
+  address      String      @db.VarChar(300)
+  totalKes     Int
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([customerId])
+  @@index([restaurantId, status])
+}
+
+model OrderItem {
+  id       String @id @default(uuid()) @db.Uuid
+  orderId  String @db.Uuid
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  mealId   String @db.Uuid
+  name     String @db.VarChar(120)
+  priceKes Int
+  quantity Int
+
+  @@index([orderId])
 }
 
 // Made by Supabase SQL. Listed here so Prisma never tries to delete it.
