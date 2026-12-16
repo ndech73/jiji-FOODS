@@ -9,13 +9,13 @@ import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
 import { CustomerLayout } from '../features/customer/layout/CustomerLayout';
 import {
   CustomerAddressesPage,
-  CustomerBrowsePage,
   CustomerCartPage,
   CustomerOverviewPage,
   CustomerOrdersPage,
   CustomerPaymentsPage,
   CustomerProfilePage,
 } from '../features/customer/pages/CustomerPages';
+import { CustomerBrowsePage } from '../features/customer/pages/CustomerBrowsePage';
 import { VendorLayout } from '../features/vendor/layout/VendorLayout';
 import {
   VendorEarningsPage,
