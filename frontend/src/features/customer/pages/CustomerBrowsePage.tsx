@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { KitchenCard } from './KitchenCard';
 import { Notice } from '../../../components/shared/Notice';
 import { PageHeading } from '../../../components/shared/PageHeading';
 import { getRestaurants } from '../customer.service';
@@ -59,19 +60,7 @@ export function CustomerBrowsePage() {
       )}
       <div className="restaurant-grid">
         {results.map((restaurant) => (
-          <article className="restaurant-card" key={restaurant.id}>
-            <span aria-hidden="true">✳</span>
-            <h2>{restaurant.name}</h2>
-            <p>{restaurant.location ?? 'Local kitchen'}</p>
-            {restaurant.meals.length === 0 && <p>Nothing available right now.</p>}
-            {restaurant.meals.map((meal) => (
-              <div key={meal.id}>
-                <h3>{meal.name}</h3>
-                {meal.description && <p>{meal.description}</p>}
-                <strong>KSh {meal.priceKes.toLocaleString()}</strong>
-              </div>
-            ))}
-          </article>
+          <KitchenCard key={restaurant.id} restaurant={restaurant} />
         ))}
       </div>
     </>
