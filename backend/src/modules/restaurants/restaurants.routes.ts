@@ -14,7 +14,13 @@ restaurantsRouter.get('/', async (_request, response) => {
       city: true,
       meals: {
         where: { isAvailable: true },
-        select: { id: true, name: true, description: true, priceKes: true },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          priceKes: true,
+          imageUrl: true,
+        },
         orderBy: { name: 'asc' },
       },
     },
