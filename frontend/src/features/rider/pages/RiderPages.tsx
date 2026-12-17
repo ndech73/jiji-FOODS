@@ -1,5 +1,7 @@
+import { useCallback, useEffect, useState } from 'react';
 import { PageHeading } from '../../../components/shared/PageHeading';
-import { UnavailableFeature } from '../../../components/shared/Notice';
+import { Notice, UnavailableFeature } from '../../../components/shared/Notice';
+import { apiRequest } from '../../../services/api';
 
 export function RiderOverviewPage() {
   return (
@@ -11,11 +13,8 @@ export function RiderOverviewPage() {
       />
       <section className="rider-dispatch-card">
         <span className="eyebrow">Your next delivery</span>
-        <h2>Assignments will appear here.</h2>
-        <p>
-          Delivery requests, pickup details, and route updates need rider APIs before
-          they can be shown.
-        </p>
+        <h2>Open Deliveries to see orders.</h2>
+        <p>Take an order, deliver it, then mark it as delivered.</p>
         <span className="dispatch-route" aria-hidden="true">
           ● ─ ─ ─ ◉
         </span>
@@ -49,15 +48,118 @@ export function RiderAvailabilityPage() {
   );
 }
 
+interface Delivery {
+  id: string;
+  status: string;
+  totalKes: number;
+  restaurant: { name: string };
+  items: { id: string; name: string; quantity: number }[];
+  // The server only sends these after you take the delivery
+  phone?: string;
+  address?: string;
+}
+
 export function RiderDeliveriesPage() {
+  const [available, setAvailable] = useState<Delivery[]>([]);
+  const [mine, setMine] = useState<Delivery[]>([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const result = await apiRequest<{ available: Delivery[]; mine: Delivery[] }>(
+        '/api/rider/orders',
+      );
+      setAvailable(result.available);
+      setMine(result.mine);
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Could not load deliveries.',
+      );
+    }
+  }, []);
+
+  // Load now, then check again every 15 seconds
+  useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => void load(), 15_000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
+  async function update(id: string, action: 'take' | 'delivered') {
+    setBusy(true);
+    setError('');
+    try {
+      await apiRequest(`/api/rider/orders/${id}/${action}`, { method: 'PATCH' });
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error ? requestError.message : 'Something went wrong.',
+      );
+    }
+    await load();
+    setBusy(false);
+  }
+
+  function card(order: Delivery) {
+    return (
+      <article className="restaurant-card" key={order.id}>
+        <h2>{order.restaurant.name}</h2>
+        <p>
+          <strong>{order.status}</strong> · KSh {order.totalKes.toLocaleString()} cash
+        </p>
+        <ul>
+          {order.items.map((item) => (
+            <li key={item.id}>
+              {item.quantity} × {item.name}
+            </li>
+          ))}
+        </ul>
+        {order.address && <p>Deliver to: {order.address}</p>}
+        {order.phone && (
+          <p>
+            Phone: <a href={`tel:${order.phone}`}>{order.phone}</a>
+          </p>
+        )}
+        {order.status === 'ACCEPTED' && (
+          <button
+            type="button"
+            className="button button--primary"
+            disabled={busy}
+            onClick={() => void update(order.id, 'take')}
+          >
+            Take delivery
+          </button>
+        )}
+        {order.status === 'DELIVERING' && (
+          <button
+            type="button"
+            className="button button--primary"
+            disabled={busy}
+            onClick={() => void update(order.id, 'delivered')}
+          >
+            Mark as delivered
+          </button>
+        )}
+      </article>
+    );
+  }
+
   return (
     <>
       <PageHeading
         eyebrow="The journey"
         title="Deliveries"
-        description="Review assignments, pickup details, and completed deliveries."
+        description="Take an order, deliver it, then mark it as delivered."
       />
-      <UnavailableFeature feature="Delivery requests, acceptance, and status updates" />
+      {error && <Notice tone="error">{error}</Notice>}
+      <h2>My deliveries</h2>
+      {mine.length === 0 && <p>You have no deliveries yet.</p>}
+      {mine.map(card)}
+      <h2>Ready for pickup</h2>
+      {available.length === 0 && <p>No orders waiting.</p>}
+      {available.map(card)}
     </>
   );
 }
