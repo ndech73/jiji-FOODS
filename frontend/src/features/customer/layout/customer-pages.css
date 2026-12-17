@@ -1,0 +1,105 @@
+/* Styles for the customer's menu, cart, orders and address pages */
+
+.customer-shell .restaurant-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  align-items: start;
+}
+
+.customer-shell .restaurant-card {
+  border-radius: 18px;
+  padding: 1.4rem;
+  box-shadow: var(--shadow-card);
+}
+
+.customer-shell .restaurant-card > h2 {
+  margin-top: 0.4rem;
+  font-size: 1.45rem;
+}
+
+/* One row for each meal */
+.customer-shell .restaurant-card > div {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.customer-shell .restaurant-card > div h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+}
+
+.customer-shell .restaurant-card > div > strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+/* The − and + buttons */
+.customer-shell .restaurant-card > div > div {
+  margin-top: 0.6rem;
+}
+
+.customer-shell .restaurant-card > div .button--outline {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.customer-shell .restaurant-card > p .button {
+  margin-top: 1rem;
+  width: 100%;
+  color: var(--white);
+}
+
+/* Order status label */
+.customer-shell .restaurant-card > strong {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  background: var(--beige);
+  font-size: 0.78rem;
+}
+
+/* Cart and address forms */
+.customer-shell .dashboard-content > .restaurant-card,
+.customer-shell .dashboard-content > form {
+  max-width: 560px !important;
+}
+
+.customer-shell .dashboard-content > form {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.4rem;
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.customer-shell .dashboard-content form label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.customer-shell .dashboard-content form input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 0.9rem;
+  color: var(--ink);
+  background: var(--white);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.customer-shell .dashboard-content form .button {
+  width: 100%;
+}
+
+.customer-shell .dashboard-content > .notice {
+  margin-bottom: 1rem;
+}
+
+.customer-shell .notice .button {
+  margin-left: 0.8rem;
+}
