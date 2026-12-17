@@ -19,11 +19,11 @@ import { CustomerBrowsePage } from '../features/customer/pages/CustomerBrowsePag
 import { VendorLayout } from '../features/vendor/layout/VendorLayout';
 import {
   VendorEarningsPage,
-  VendorOrdersPage,
   VendorOverviewPage,
   VendorProfilePage,
 } from '../features/vendor/pages/VendorPages';
 import { VendorProductsPage } from '../features/vendor/pages/VendorProductPage';
+import { VendorOrdersPage } from '../features/vendor/pages/VendorOrdersPage';
 import { RiderLayout } from '../features/rider/layout/RiderLayout';
 import {
   RiderAvailabilityPage,
