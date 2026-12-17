@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { mealsRouter } from '../modules/meals/meals.routes.js';
 import { ordersRouter } from '../modules/orders/orders.routes.js';
 import { restaurantsRouter } from '../modules/restaurants/restaurants.routes.js';
+import { vendorOrdersRouter } from '../modules/vendor/vendor-orders.routes.js';
 import { vendorRouter } from '../modules/vendor/vendor.routes.js';
 
 export const apiRouter = Router();
@@ -9,4 +10,5 @@ export const apiRouter = Router();
 apiRouter.use('/restaurants', restaurantsRouter);
 apiRouter.use('/orders', ordersRouter);
 apiRouter.use('/vendor/meals', mealsRouter);
+apiRouter.use('/vendor/orders', vendorOrdersRouter);
 apiRouter.use('/vendor', vendorRouter);
