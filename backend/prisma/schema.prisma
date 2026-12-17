@@ -96,6 +96,7 @@ model Order {
   customer     User        @relation(fields: [customerId], references: [id], onDelete: Cascade)
   restaurantId String      @db.Uuid
   restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  riderId      String?     @db.Uuid
   status       String      @default("PENDING") @db.VarChar(30)
   phone        String      @db.VarChar(20)
   address      String      @db.VarChar(300)
@@ -106,6 +107,7 @@ model Order {
 
   @@index([customerId])
   @@index([restaurantId, status])
+  @@index([riderId])
 }
 
 model OrderItem {
