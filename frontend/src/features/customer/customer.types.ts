@@ -3,6 +3,7 @@ export interface Meal {
   name: string;
   description: string;
   priceKes: number;
+  imageUrl: string | null;
 }
 
 export interface Restaurant {
