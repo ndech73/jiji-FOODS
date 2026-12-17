@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Notice } from '../../../components/shared/Notice';
 import { PageHeading } from '../../../components/shared/PageHeading';
+import { useAuth } from '../../../app/providers/AuthProvider';
 import { apiRequest } from '../../../services/api';
+import { uploadMealPhoto } from '../meal-photo';
 
 interface Meal {
   id: string;
@@ -9,12 +11,14 @@ interface Meal {
   description: string;
   priceKes: number;
   isAvailable: boolean;
+  imageUrl: string | null;
 }
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 
 export function VendorProductsPage() {
+  const { user } = useAuth();
   const [meals, setMeals] = useState<Meal[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -47,17 +51,37 @@ export function VendorProductsPage() {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const photo = data.get('photo');
     void run(async () => {
+      const imageUrl =
+        user && photo instanceof File && photo.size > 0
+          ? await uploadMealPhoto(String(user.id), photo)
+          : undefined;
       const meal = await apiRequest<Meal>('/api/vendor/meals', {
         method: 'POST',
         body: JSON.stringify({
           name: data.get('name'),
           description: data.get('description'),
           priceKes: Number(data.get('price')),
+          imageUrl,
         }),
       });
       setMeals((current) => [meal, ...current]);
       form.reset();
+    });
+  }
+
+  function changePhoto(meal: Meal, file: File | undefined) {
+    if (!user || !file) return;
+    void run(async () => {
+      const imageUrl = await uploadMealPhoto(String(user.id), file);
+      await apiRequest(`/api/vendor/meals/${meal.id}/photo`, {
+        method: 'PATCH',
+        body: JSON.stringify({ imageUrl }),
+      });
+      setMeals((current) =>
+        current.map((item) => (item.id === meal.id ? { ...item, imageUrl } : item)),
+      );
     });
   }
 
@@ -101,9 +125,31 @@ export function VendorProductsPage() {
             <span className="product-kicker">
               {meal.isAvailable ? 'Available' : 'Sold out'}
             </span>
+            {meal.imageUrl && (
+              <img
+                src={meal.imageUrl}
+                alt={meal.name}
+                style={{
+                  width: '100%',
+                  maxWidth: 320,
+                  aspectRatio: '4 / 3',
+                  objectFit: 'cover',
+                  borderRadius: 12,
+                }}
+              />
+            )}
             <h2>{meal.name}</h2>
             {meal.description && <p>{meal.description}</p>}
             <strong>KSh {meal.priceKes.toLocaleString()}</strong>
+            <label>
+              {meal.imageUrl ? 'Change photo' : 'Add photo'}
+              <input
+                type="file"
+                accept="image/*"
+                disabled={busy}
+                onChange={(event) => changePhoto(meal, event.target.files?.[0])}
+              />
+            </label>
             <button
               type="button"
               className="button button--outline"
@@ -137,6 +183,10 @@ export function VendorProductsPage() {
         <label>
           Price (KSh)
           <input name="price" type="number" required min={1} max={100000} step={1} />
+        </label>
+        <label>
+          Food photo
+          <input name="photo" type="file" accept="image/*" />
         </label>
         <button className="button button--primary" disabled={busy}>
           {busy ? 'Please wait…' : 'Add meal'}
