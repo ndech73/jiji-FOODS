@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { mealsRouter } from '../modules/meals/meals.routes.js';
 import { ordersRouter } from '../modules/orders/orders.routes.js';
+import { riderRouter } from '../modules/rider/rider.routes.js';
 import { restaurantsRouter } from '../modules/restaurants/restaurants.routes.js';
 import { vendorOrdersRouter } from '../modules/vendor/vendor-orders.routes.js';
 import { vendorRouter } from '../modules/vendor/vendor.routes.js';
@@ -12,3 +13,4 @@ apiRouter.use('/orders', ordersRouter);
 apiRouter.use('/vendor/meals', mealsRouter);
 apiRouter.use('/vendor/orders', vendorOrdersRouter);
 apiRouter.use('/vendor', vendorRouter);
+apiRouter.use('/rider/orders', riderRouter);
