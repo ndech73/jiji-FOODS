@@ -12,19 +12,35 @@ interface Order {
   items: { id: string; name: string; quantity: number }[];
 }
 
+const statusText: Record<string, string> = {
+  PENDING: 'Waiting for the kitchen',
+  ACCEPTED: 'The kitchen accepted your order',
+  DELIVERING: 'Your rider is on the way',
+  DELIVERED: 'Delivered',
+};
+
 export function CustomerOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Load now, then check for a new status every 15 seconds
   useEffect(() => {
     let active = true;
-    apiRequest<Order[]>('/api/orders')
-      .then((result) => active && setOrders(result))
-      .catch(() => active && setError('Could not load your orders.'))
-      .finally(() => active && setLoading(false));
+    const load = () =>
+      apiRequest<Order[]>('/api/orders')
+        .then((result) => {
+          if (!active) return;
+          setOrders(result);
+          setError('');
+        })
+        .catch(() => active && setError('Could not load your orders.'))
+        .finally(() => active && setLoading(false));
+    void load();
+    const timer = window.setInterval(() => void load(), 15_000);
     return () => {
       active = false;
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -33,7 +49,7 @@ export function CustomerOrdersPage() {
       <PageHeading
         eyebrow="Every good meal"
         title="My orders"
-        description="Refresh the page to see the latest status."
+        description="Your order status updates on its own."
       />
       {loading && <Notice>Loading your orders…</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
@@ -49,7 +65,7 @@ export function CustomerOrdersPage() {
               </p>
             ))}
             <h3>KSh {order.totalKes.toLocaleString()}</h3>
-            <strong>{order.status === 'PENDING' ? 'Waiting for the kitchen' : order.status}</strong>
+            <strong>{statusText[order.status] ?? order.status}</strong>
           </article>
         ))}
       </div>
