@@ -18,6 +18,20 @@ export function KitchenCard({ restaurant }: { restaurant: Restaurant }) {
 
       {restaurant.meals.map((meal) => (
         <div key={meal.id}>
+          {meal.imageUrl && (
+            <img
+              src={meal.imageUrl}
+              alt={meal.name}
+              loading="lazy"
+              style={{
+                width: '100%',
+                aspectRatio: '4 / 3',
+                objectFit: 'cover',
+                borderRadius: 12,
+                marginBottom: '0.7rem',
+              }}
+            />
+          )}
           <h3>{meal.name}</h3>
           {meal.description && <p>{meal.description}</p>}
           <strong>KSh {meal.priceKes.toLocaleString()}</strong>
