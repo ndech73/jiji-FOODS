@@ -3,6 +3,7 @@ import { ClipboardList, House, Search, ShoppingBasket } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { LogoutButton } from '../../../components/shared/LogoutButton';
 import './customer-layout.css';
+import './customer-pages.css';
 
 const navigation = [
   { to: '/customer', label: 'Home', end: true, icon: House },
