@@ -3,6 +3,7 @@ import { ClipboardList, LayoutDashboard, Package, Store, Wallet } from 'lucide-r
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { LogoutButton } from '../../../components/shared/LogoutButton';
 import './vendor-layout.css';
+import './vendor-sidebar.css';
 
 const navigation = [
   { to: '/vendor', label: 'Home', end: true, icon: LayoutDashboard },
