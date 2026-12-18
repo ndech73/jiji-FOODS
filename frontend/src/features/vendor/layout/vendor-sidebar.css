@@ -1,0 +1,47 @@
+/* Makes the seller's side menu and bottom menu easy to see */
+
+/* The side menu can scroll on short screens, so Sign out is never cut off */
+.vendor-shell .vendor-sidebar {
+  overflow-y: auto;
+}
+
+.vendor-shell .vendor-sidebar__bottom {
+  flex-shrink: 0;
+}
+
+/* Sign out looks like a real button */
+.vendor-shell .vendor-sidebar__bottom .logout-button {
+  width: 100%;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  color: var(--white);
+  background: rgb(255 255 255 / 10%);
+}
+
+.vendor-shell .vendor-sidebar__bottom .logout-button:hover {
+  border-color: var(--gold);
+  color: var(--olive-deep);
+  background: var(--gold);
+}
+
+/* A smaller gap above the menu on short screens */
+@media (max-height: 760px) {
+  .vendor-shell .vendor-brand-card {
+    margin: 1.2rem 0 1rem;
+  }
+}
+
+/* The menu at the bottom of a phone: bigger and brighter */
+@media (max-width: 850px) {
+  .vendor-shell .vendor-nav a {
+    color: rgb(255 255 255 / 88%);
+    font-size: 0.68rem;
+  }
+
+  .vendor-shell .vendor-nav a.active {
+    color: var(--white);
+    background: rgb(255 255 255 / 16%);
+  }
+}
