@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../cart';
 import type { Restaurant } from '../customer.types';
+import './meal-photo.css';
 
 export function KitchenCard({ restaurant }: { restaurant: Restaurant }) {
   const { cart, change, refresh } = useCart();
@@ -18,19 +19,15 @@ export function KitchenCard({ restaurant }: { restaurant: Restaurant }) {
 
       {restaurant.meals.map((meal) => (
         <div key={meal.id}>
-          {meal.imageUrl && (
+          {meal.imageUrl ? (
             <img
+              className="meal-photo"
               src={meal.imageUrl}
               alt={meal.name}
               loading="lazy"
-              style={{
-                width: '100%',
-                aspectRatio: '4 / 3',
-                objectFit: 'cover',
-                borderRadius: 12,
-                marginBottom: '0.7rem',
-              }}
             />
+          ) : (
+            <div className="meal-photo meal-photo--empty">No photo</div>
           )}
           <h3>{meal.name}</h3>
           {meal.description && <p>{meal.description}</p>}
