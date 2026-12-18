@@ -6,6 +6,7 @@ import { riderRouter } from '../modules/rider/rider.routes.js';
 import { restaurantsRouter } from '../modules/restaurants/restaurants.routes.js';
 import { vendorOrdersRouter } from '../modules/vendor/vendor-orders.routes.js';
 import { vendorRouter } from '../modules/vendor/vendor.routes.js';
+import { vendorStatsRouter } from '../modules/vendor/vendor-stats.routes.js';
 
 export const apiRouter = Router();
 
@@ -13,6 +14,7 @@ apiRouter.use('/restaurants', restaurantsRouter);
 apiRouter.use('/orders', ordersRouter);
 apiRouter.use('/vendor/meals', mealsRouter);
 apiRouter.use('/vendor/orders', vendorOrdersRouter);
+apiRouter.use('/vendor/stats', vendorStatsRouter);
 apiRouter.use('/vendor', vendorRouter);
 apiRouter.use('/rider/orders', riderRouter);
 apiRouter.use('/customer', customerRouter);
