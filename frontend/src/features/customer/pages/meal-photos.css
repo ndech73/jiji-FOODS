@@ -1,0 +1,18 @@
+/* Every meal photo on the customer menu has the same size */
+.meal-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.7rem;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* Grey box when a meal has no photo, so the cards still line up */
+.meal-photo--empty {
+  display: grid;
+  place-items: center;
+  background: #f0eee7;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
