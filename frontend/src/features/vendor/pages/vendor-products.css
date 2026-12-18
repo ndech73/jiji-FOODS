@@ -1,0 +1,84 @@
+/* Seller menu cards: photo on the left, details in the middle, buttons on the right */
+
+.vendor-product-list > .vendor-product-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.vendor-product-card--soldout {
+  opacity: 0.7;
+}
+
+.vendor-product-card__photo {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* Grey box when a meal has no photo, so every card lines up */
+.vendor-product-card__photo--empty {
+  display: grid;
+  place-items: center;
+  background: #f0eee7;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.vendor-product-card__info {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.vendor-product-card__info p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.vendor-product-card__info strong {
+  font-size: 0.95rem;
+}
+
+.vendor-product-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Small, normal-looking buttons instead of big round ones */
+.vendor-product-card__actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* On a phone: buttons go under the details */
+@media (max-width: 600px) {
+  .vendor-product-list > .vendor-product-card {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+
+  .vendor-product-card__photo {
+    width: 80px;
+    height: 80px;
+  }
+
+  .vendor-product-card__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
