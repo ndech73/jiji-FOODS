@@ -63,6 +63,7 @@ function useVendorStats() {
 export function VendorOverviewPage() {
   const { user } = useAuth();
   const { stats, error } = useVendorStats();
+  const storeName = user?.shop_name;
   const inProgress = stats ? stats.accepted + stats.delivering : 0;
 
   return (
@@ -75,7 +76,11 @@ export function VendorOverviewPage() {
       <div className="vendor-welcome">
         <div>
           <span className="eyebrow">Your Jiji Foods workspace</span>
-          <h2>{user?.shop_name || 'Let’s set up your store'}</h2>
+          <h2>
+            {storeName === undefined
+              ? 'Your kitchen'
+              : storeName || 'Let’s set up your store'}
+          </h2>
           <p>Keep your menu fresh and stay close to each order.</p>
         </div>
         <span aria-hidden="true">✳</span>
@@ -131,7 +136,9 @@ export function VendorOverviewPage() {
 
 export function VendorProfilePage() {
   const { user, updateUser } = useAuth();
-  const [shopName, setShopName] = useState(user?.shop_name ?? '');
+  // null means "nothing typed yet", so the saved name from the server shows
+  const [typed, setTyped] = useState<string | null>(null);
+  const shopName = typed ?? user?.shop_name ?? '';
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -146,7 +153,7 @@ export function VendorProfilePage() {
       const result = await updateVendorProfile(shopName.trim());
       const nextUser = { ...user, shop_name: result.shop_name };
       updateUser(nextUser);
-      setShopName(result.shop_name);
+      setTyped(null);
       setMessage('Your store name has been saved.');
     } catch (requestError) {
       setError(
@@ -175,7 +182,7 @@ export function VendorProfilePage() {
           Business name
           <input
             value={shopName}
-            onChange={(event) => setShopName(event.target.value)}
+            onChange={(event) => setTyped(event.target.value)}
             placeholder="Your restaurant or shop name"
             required
             maxLength={160}
