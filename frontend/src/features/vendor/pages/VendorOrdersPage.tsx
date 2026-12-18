@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Notice } from '../../../components/shared/Notice';
 import { PageHeading } from '../../../components/shared/PageHeading';
 import { apiRequest } from '../../../services/api';
+import './vendor-dashboard.css';
 
 interface SellerOrder {
   id: string;
@@ -13,10 +14,37 @@ interface SellerOrder {
   items: { id: string; name: string; quantity: number }[];
 }
 
+type Tab = 'new' | 'active' | 'done';
+
+const tabs: { id: Tab; label: string; statuses: string[]; empty: string }[] = [
+  { id: 'new', label: 'New', statuses: ['PENDING'], empty: 'No new orders right now.' },
+  {
+    id: 'active',
+    label: 'In progress',
+    statuses: ['ACCEPTED', 'DELIVERING'],
+    empty: 'Nothing in progress.',
+  },
+  {
+    id: 'done',
+    label: 'Done',
+    statuses: ['DELIVERED'],
+    empty: 'No delivered orders yet.',
+  },
+];
+
+const statusLabel: Record<string, string> = {
+  PENDING: 'New',
+  ACCEPTED: 'Waiting for rider',
+  DELIVERING: 'On the way',
+  DELIVERED: 'Delivered',
+};
+
 export function VendorOrdersPage() {
   const [orders, setOrders] = useState<SellerOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [tab, setTab] = useState<Tab>('new');
+  const [accepting, setAccepting] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -39,6 +67,7 @@ export function VendorOrdersPage() {
   }, [load]);
 
   async function accept(id: string) {
+    setAccepting(id);
     try {
       await apiRequest(`/api/vendor/orders/${id}/accept`, { method: 'PATCH' });
       await load();
@@ -48,48 +77,95 @@ export function VendorOrdersPage() {
           ? requestError.message
           : 'Could not accept the order.',
       );
+    } finally {
+      setAccepting('');
     }
   }
+
+  const current = tabs.find((item) => item.id === tab) ?? tabs[0];
+  const shown = orders.filter((order) => current.statuses.includes(order.status));
+  const countFor = (statuses: string[]) =>
+    orders.filter((order) => statuses.includes(order.status)).length;
 
   return (
     <>
       <PageHeading
         eyebrow="Service with care"
         title="Customer orders"
-        description="New orders appear here."
+        description="New orders appear here by themselves."
       />
-      {error && <Notice tone="error">{error}</Notice>}
-      {loading && <p>Loading orders…</p>}
-      {!loading && !error && orders.length === 0 && <p>No orders yet.</p>}
 
-      {orders.map((order) => (
-        <article className="restaurant-card" key={order.id}>
-          <h2>KSh {order.totalKes.toLocaleString()}</h2>
-          <p>
-            <strong>{order.status}</strong> · {new Date(order.createdAt).toLocaleString()}
-          </p>
-          <ul>
-            {order.items.map((item) => (
-              <li key={item.id}>
-                {item.quantity} × {item.name}
-              </li>
-            ))}
-          </ul>
-          <p>Deliver to: {order.address}</p>
-          <p>
-            Phone: <a href={`tel:${order.phone}`}>{order.phone}</a>
-          </p>
-          {order.status === 'PENDING' && (
+      <div className="vendor-tabs" role="tablist" aria-label="Order groups">
+        {tabs.map((item) => {
+          const total = countFor(item.statuses);
+          return (
             <button
+              key={item.id}
               type="button"
-              className="button button--primary"
-              onClick={() => void accept(order.id)}
+              role="tab"
+              aria-selected={tab === item.id}
+              className={tab === item.id ? 'vendor-tab vendor-tab--on' : 'vendor-tab'}
+              onClick={() => setTab(item.id)}
             >
-              Accept order
+              {item.label}
+              {total > 0 && <span>{total}</span>}
             </button>
-          )}
-        </article>
-      ))}
+          );
+        })}
+      </div>
+
+      {error && <Notice tone="error">{error}</Notice>}
+      {loading && <Notice>Loading orders…</Notice>}
+      {!loading && !error && shown.length === 0 && <Notice>{current.empty}</Notice>}
+
+      <div className="vendor-order-cards">
+        {shown.map((order) => (
+          <article className="vendor-order-card" key={order.id}>
+            <header>
+              <strong>KSh {order.totalKes.toLocaleString()}</strong>
+              <span
+                className={`vendor-pill vendor-pill--${order.status.toLowerCase()}`}
+              >
+                {statusLabel[order.status] ?? order.status}
+              </span>
+            </header>
+            <small>
+              {new Date(order.createdAt).toLocaleString('en-KE', {
+                day: 'numeric',
+                month: 'short',
+                hour: 'numeric',
+                minute: '2-digit',
+              })}
+            </small>
+            <ul>
+              {order.items.map((item) => (
+                <li key={item.id}>
+                  <b>{item.quantity}×</b> {item.name}
+                </li>
+              ))}
+            </ul>
+            <p>
+              <span>Deliver to</span>
+              {order.address}
+            </p>
+            <div className="vendor-order-card__actions">
+              <a className="button button--outline" href={`tel:${order.phone}`}>
+                Call {order.phone}
+              </a>
+              {order.status === 'PENDING' && (
+                <button
+                  type="button"
+                  className="button button--primary"
+                  disabled={accepting === order.id}
+                  onClick={() => void accept(order.id)}
+                >
+                  {accepting === order.id ? 'Accepting…' : 'Accept order'}
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
     </>
   );
 }
