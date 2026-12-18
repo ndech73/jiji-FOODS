@@ -1,0 +1,330 @@
+/* Rider Home, Status, Deliveries and Earnings pages. Made for phones first. */
+
+/* ---------- Home ---------- */
+
+.rider-dispatch-card__cta {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  margin-top: 1.2rem;
+  text-decoration: none;
+}
+
+/* Number cards: two in a row on phones */
+.rider-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.rider-stat-grid article {
+  display: grid;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 108px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  background: var(--white);
+}
+
+.rider-stat-grid article > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.rider-stat-grid article > strong {
+  overflow-wrap: anywhere;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.25rem, 5vw, 1.7rem);
+  font-weight: 500;
+}
+
+.rider-stat-grid article > small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+@media (min-width: 850px) {
+  .rider-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rider-stat-grid--six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.rider-note {
+  max-width: 700px;
+  margin: 1rem 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* ---------- Availability ---------- */
+
+.rider-status-card {
+  display: grid;
+  max-width: 460px;
+  justify-items: start;
+  gap: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.5rem;
+  background: var(--white);
+}
+
+.rider-status-card h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.rider-status-card p {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.rider-status-card .button {
+  min-height: 52px;
+  width: 100%;
+}
+
+.rider-status-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #b9b5a8;
+}
+
+.rider-status-dot--on {
+  background: var(--success);
+  box-shadow: 0 0 0 5px rgb(79 122 92 / 20%);
+}
+
+/* ---------- Deliveries ---------- */
+
+.rider-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  padding: 0.3rem;
+  background: #e9e7e0;
+}
+
+.rider-tab {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 0;
+  border-radius: 11px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rider-tab--on {
+  color: var(--olive-deep);
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(37 59 50 / 10%);
+}
+
+.rider-tab span {
+  min-width: 20px;
+  border-radius: 99px;
+  padding: 0.05rem 0.4rem;
+  color: var(--olive-deep);
+  background: var(--gold);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.rider-order-cards {
+  display: grid;
+  max-width: 640px;
+  gap: 0.8rem;
+}
+
+.rider-order-card {
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.1rem;
+  background: var(--white);
+}
+
+.rider-order-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rider-order-card header h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+/* The money the rider must collect is the biggest thing on the card */
+.rider-order-card__cash {
+  display: grid;
+  gap: 0.1rem;
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  background: var(--gold-soft);
+}
+
+.rider-order-card__cash span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rider-order-card__cash strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.55rem;
+  font-weight: 500;
+}
+
+.rider-order-card ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  list-style: none;
+  background: #f6f5f1;
+  font-size: 0.9rem;
+}
+
+.rider-order-card p {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.rider-order-card p span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Big buttons, one under the other on a phone */
+.rider-order-card__actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.rider-order-card__actions .button {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+@media (min-width: 560px) {
+  .rider-order-card__actions {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+}
+
+.rider-pill {
+  flex: 0 0 auto;
+  border-radius: 99px;
+  padding: 0.3rem 0.75rem;
+  color: #64552f;
+  background: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.rider-pill--accepted {
+  color: var(--olive-deep);
+  background: var(--gold);
+}
+
+.rider-pill--delivered {
+  color: #fff;
+  background: var(--success);
+}
+
+/* ---------- Earnings ---------- */
+
+.rider-chart {
+  max-width: 700px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1.2rem;
+  background: var(--white);
+}
+
+.rider-chart h2 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.rider-chart__empty {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.rider-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  height: 190px;
+  margin-top: 1rem;
+}
+
+.rider-bar {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  height: 100%;
+}
+
+.rider-bar small,
+.rider-bar span {
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.rider-bar__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+}
+
+.rider-bar__fill {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--gold);
+}
