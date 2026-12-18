@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { AuthResponse, AuthUser } from '../../types/auth';
-import { setAccessToken } from '../../services/api';
+import { apiRequest, setAccessToken } from '../../services/api';
 import { refreshSession, revokeSession } from '../../features/auth/auth.service';
 import { supabase } from '../../features/auth/supabase';
 
@@ -65,6 +65,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       listener?.data.subscription.unsubscribe();
     };
   }, []);
+
+  // A seller's store name lives in our own database, so load it once the seller is signed in
+  const vendorId =
+    user?.role === 'VENDOR' && user.shop_name === undefined ? user.id : null;
+
+  useEffect(() => {
+    if (!vendorId) return;
+    let active = true;
+
+    apiRequest<{ shop_name: string }>('/api/vendor/profile')
+      .then((result) => {
+        if (!active) return;
+        setUser((current) =>
+          current && current.id === vendorId
+            ? { ...current, shop_name: result.shop_name }
+            : current,
+        );
+      })
+      .catch(() => {
+        // The sidebar keeps showing "Your kitchen" if the name cannot be loaded
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [vendorId]);
 
   const signIn = useCallback((session: AuthResponse) => {
     setAccessToken(session.accessToken);
