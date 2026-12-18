@@ -1,11 +1,69 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
-import { Notice, UnavailableFeature } from '../../../components/shared/Notice';
+import { Notice } from '../../../components/shared/Notice';
 import { PageHeading } from '../../../components/shared/PageHeading';
+import { apiRequest } from '../../../services/api';
 import { updateVendorProfile } from '../vendor.service';
+import './vendor-dashboard.css';
+
+interface VendorStats {
+  menuItems: number;
+  availableItems: number;
+  ordersToday: number;
+  pending: number;
+  accepted: number;
+  delivering: number;
+  delivered: number;
+  salesToday: number;
+  salesWeek: number;
+  salesTotal: number;
+  days: { date: string; orders: number; totalKes: number }[];
+}
+
+const kes = (amount: number) => `KSh ${amount.toLocaleString()}`;
+const shortKes = (amount: number) =>
+  new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(
+    amount,
+  );
+
+// Loads the numbers now, then again every 30 seconds
+function useVendorStats() {
+  const [stats, setStats] = useState<VendorStats | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const load = () =>
+      apiRequest<VendorStats>('/api/vendor/stats')
+        .then((result) => {
+          if (!active) return;
+          setStats(result);
+          setError('');
+        })
+        .catch((requestError) => {
+          if (!active) return;
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : 'Could not load your numbers.',
+          );
+        });
+    void load();
+    const timer = window.setInterval(() => void load(), 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  return { stats, error };
+}
 
 export function VendorOverviewPage() {
   const { user } = useAuth();
+  const { stats, error } = useVendorStats();
+  const inProgress = stats ? stats.accepted + stats.delivering : 0;
 
   return (
     <>
@@ -22,24 +80,51 @@ export function VendorOverviewPage() {
         </div>
         <span aria-hidden="true">✳</span>
       </div>
-      <div className="vendor-metrics">
+
+      {error && <Notice tone="error">{error}</Notice>}
+
+      {stats && stats.pending > 0 && (
+        <Link className="vendor-alert" to="/vendor/orders">
+          <span>
+            <strong>
+              {stats.pending} new {stats.pending === 1 ? 'order' : 'orders'}
+            </strong>
+            <small>Tap to accept {stats.pending === 1 ? 'it' : 'them'}</small>
+          </span>
+          <b aria-hidden="true">→</b>
+        </Link>
+      )}
+
+      <div className="vendor-stat-grid">
+        <article>
+          <span>Orders today</span>
+          <strong>{stats ? stats.ordersToday : '—'}</strong>
+        </article>
+        <article>
+          <span>Sales today</span>
+          <strong>{stats ? kes(stats.salesToday) : '—'}</strong>
+          <small>Delivered orders</small>
+        </article>
+        <article>
+          <span>In progress</span>
+          <strong>{stats ? inProgress : '—'}</strong>
+          <small>Accepted or on the way</small>
+        </article>
         <article>
           <span>Menu items</span>
-          <strong>—</strong>
-          <small>Product catalog is not connected yet</small>
-        </article>
-        <article>
-          <span>Orders</span>
-          <strong>—</strong>
-          <small>Order processing is not connected yet</small>
-        </article>
-        <article className="vendor-metric--muted">
-          <span>Sales & earnings</span>
-          <strong>—</strong>
-          <small>Needs an analytics API</small>
+          <strong>{stats ? stats.menuItems : '—'}</strong>
+          <small>{stats ? `${stats.availableItems} available now` : ' '}</small>
         </article>
       </div>
-      <UnavailableFeature feature="Vendor order feed and business analytics" />
+
+      <div className="vendor-quick-actions">
+        <Link className="button button--primary" to="/vendor/products">
+          Add or edit meals
+        </Link>
+        <Link className="button button--outline" to="/vendor/orders">
+          See all orders
+        </Link>
+      </div>
     </>
   );
 }
@@ -114,41 +199,77 @@ export function VendorProfilePage() {
   );
 }
 
-export function VendorProductsPage() {
-  return (
-    <>
-      <PageHeading
-        eyebrow="The things you make"
-        title="Menu & products"
-        description="Product catalog tools will be connected after the database model and inventory workflows are defined."
-      />
-      <UnavailableFeature feature="Add, edit, remove, and update product availability" />
-    </>
-  );
-}
-
-export function VendorOrdersPage() {
-  return (
-    <>
-      <PageHeading
-        eyebrow="Service with care"
-        title="Customer orders"
-        description="Order management will be connected when the order lifecycle is defined."
-      />
-      <UnavailableFeature feature="Receiving orders and updating fulfilment status" />
-    </>
-  );
-}
-
 export function VendorEarningsPage() {
+  const { stats, error } = useVendorStats();
+  const biggestDay = stats ? Math.max(...stats.days.map((day) => day.totalKes), 1) : 1;
+
   return (
     <>
       <PageHeading
         eyebrow="Know your numbers"
         title="Sales & earnings"
-        description="Business performance tools will appear here when the reporting API is ready."
+        description="Money from orders that have been delivered."
       />
-      <UnavailableFeature feature="Sales analytics, payouts, and earnings" />
+      {error && <Notice tone="error">{error}</Notice>}
+      {!stats && !error && <Notice>Loading your numbers…</Notice>}
+
+      {stats && (
+        <>
+          <div className="vendor-stat-grid">
+            <article>
+              <span>Today</span>
+              <strong>{kes(stats.salesToday)}</strong>
+            </article>
+            <article>
+              <span>Last 7 days</span>
+              <strong>{kes(stats.salesWeek)}</strong>
+            </article>
+            <article>
+              <span>All time</span>
+              <strong>{kes(stats.salesTotal)}</strong>
+            </article>
+            <article>
+              <span>Delivered orders</span>
+              <strong>{stats.delivered}</strong>
+            </article>
+          </div>
+
+          <section className="vendor-panel vendor-chart">
+            <h2>Last 7 days</h2>
+            {stats.salesWeek === 0 ? (
+              <p className="vendor-chart__empty">
+                No delivered orders in the last 7 days yet.
+              </p>
+            ) : (
+              <div className="vendor-bars">
+                {stats.days.map((day) => (
+                  <div
+                    className="vendor-bar"
+                    key={day.date}
+                    title={`${kes(day.totalKes)} from ${day.orders} ${day.orders === 1 ? 'order' : 'orders'}`}
+                  >
+                    <small>{day.totalKes > 0 ? shortKes(day.totalKes) : ''}</small>
+                    <div className="vendor-bar__track">
+                      <div
+                        className="vendor-bar__fill"
+                        style={{
+                          height: `${Math.round((day.totalKes / biggestDay) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                    <span>
+                      {new Date(`${day.date}T00:00:00Z`).toLocaleDateString('en-KE', {
+                        weekday: 'short',
+                        timeZone: 'UTC',
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </>
   );
 }
