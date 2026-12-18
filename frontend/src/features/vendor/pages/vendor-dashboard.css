@@ -1,0 +1,303 @@
+/* Seller Home, Orders and Earnings pages. Made for phones first. */
+
+/* ---------- Home ---------- */
+
+/* A smaller green card on phones */
+@media (max-width: 580px) {
+  .vendor-content .vendor-welcome {
+    min-height: 0;
+    padding: 1.2rem 1.3rem;
+  }
+
+  .vendor-content .vendor-welcome > span {
+    font-size: 2.4rem;
+  }
+}
+
+/* "You have new orders" bar. It is big so a thumb can hit it. */
+.vendor-alert {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  border-radius: 14px;
+  padding: 0.9rem 1.2rem;
+  color: var(--olive-deep);
+  background: var(--gold);
+  text-decoration: none;
+}
+
+.vendor-alert > span {
+  display: grid;
+}
+
+.vendor-alert strong {
+  font-size: 1rem;
+}
+
+.vendor-alert small {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.vendor-alert b {
+  font-size: 1.4rem;
+}
+
+/* Number cards: two in a row on phones, four in a row on a computer */
+.vendor-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.vendor-stat-grid article {
+  display: grid;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 108px;
+  border: 1px solid #e5e3dc;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  background: #fff;
+}
+
+.vendor-stat-grid article > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.vendor-stat-grid article > strong {
+  overflow-wrap: anywhere;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.25rem, 5vw, 1.7rem);
+  font-weight: 500;
+}
+
+.vendor-stat-grid article > small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+@media (min-width: 850px) {
+  .vendor-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.vendor-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.vendor-quick-actions .button {
+  display: inline-flex;
+  min-height: 48px;
+  flex: 1 1 160px;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* ---------- Orders ---------- */
+
+.vendor-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  padding: 0.3rem;
+  background: #e9e7e0;
+}
+
+.vendor-tab {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 0;
+  border-radius: 11px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vendor-tab--on {
+  color: var(--olive-deep);
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(37 59 50 / 10%);
+}
+
+.vendor-tab span {
+  min-width: 20px;
+  border-radius: 99px;
+  padding: 0.05rem 0.4rem;
+  color: var(--olive-deep);
+  background: var(--gold);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.vendor-order-cards {
+  display: grid;
+  max-width: 640px;
+  gap: 0.8rem;
+}
+
+.vendor-order-card {
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid #e5e3dc;
+  border-radius: 16px;
+  padding: 1.1rem;
+  background: #fff;
+}
+
+.vendor-order-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vendor-order-card header strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.vendor-order-card > small {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.vendor-order-card ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.2rem 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  list-style: none;
+  background: #f6f5f1;
+  font-size: 0.9rem;
+}
+
+.vendor-order-card ul b {
+  color: var(--olive-deep);
+}
+
+.vendor-order-card p {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.vendor-order-card p span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Big buttons, one under the other on a phone */
+.vendor-order-card__actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.vendor-order-card__actions .button {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+@media (min-width: 560px) {
+  .vendor-order-card__actions {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+}
+
+.vendor-pill {
+  flex: 0 0 auto;
+  border-radius: 99px;
+  padding: 0.3rem 0.75rem;
+  color: #64552f;
+  background: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.vendor-pill--pending {
+  color: var(--olive-deep);
+  background: var(--gold);
+}
+
+.vendor-pill--delivered {
+  color: #fff;
+  background: var(--success);
+}
+
+/* ---------- Earnings ---------- */
+
+.vendor-chart {
+  max-width: 700px;
+}
+
+.vendor-chart__empty {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.vendor-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  height: 190px;
+  margin-top: 1rem;
+}
+
+.vendor-bar {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  height: 100%;
+}
+
+.vendor-bar small,
+.vendor-bar span {
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.vendor-bar__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+}
+
+.vendor-bar__fill {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: var(--gold);
+}
