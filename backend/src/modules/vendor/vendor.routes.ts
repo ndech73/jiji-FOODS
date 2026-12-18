@@ -14,6 +14,16 @@ const vendorProfileSchema = z.object({
 export const vendorRouter = Router();
 
 vendorRouter.use(authenticate, requireRole('VENDOR'));
+
+// The store name lives in our own database, so the app asks for it after every sign-in
+vendorRouter.get('/profile', async (request, response) => {
+  const profile = await prisma.vendorProfile.findUnique({
+    where: { userId: request.auth!.userId },
+    select: { storeName: true },
+  });
+  response.json({ shop_name: profile?.storeName ?? '' });
+});
+
 vendorRouter.put(
   '/profile',
   requireTrustedOrigin,
