@@ -4,6 +4,7 @@ import { PageHeading } from '../../../components/shared/PageHeading';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { apiRequest } from '../../../services/api';
 import { uploadMealPhoto } from '../meal-photo';
+import './vendor-products.css';
 
 interface Meal {
   id: string;
@@ -121,51 +122,63 @@ export function VendorProductsPage() {
 
       <div className="vendor-product-list">
         {meals.map((meal) => (
-          <article className="vendor-profile-form" key={meal.id}>
-            <span className="product-kicker">
-              {meal.isAvailable ? 'Available' : 'Sold out'}
-            </span>
-            {meal.imageUrl && (
+          <article
+            className={
+              meal.isAvailable
+                ? 'vendor-product-card'
+                : 'vendor-product-card vendor-product-card--soldout'
+            }
+            key={meal.id}
+          >
+            {meal.imageUrl ? (
               <img
+                className="vendor-product-card__photo"
                 src={meal.imageUrl}
                 alt={meal.name}
-                style={{
-                  width: '100%',
-                  maxWidth: 320,
-                  aspectRatio: '4 / 3',
-                  objectFit: 'cover',
-                  borderRadius: 12,
-                }}
               />
+            ) : (
+              <div className="vendor-product-card__photo vendor-product-card__photo--empty">
+                No photo
+              </div>
             )}
-            <h2>{meal.name}</h2>
-            {meal.description && <p>{meal.description}</p>}
-            <strong>KSh {meal.priceKes.toLocaleString()}</strong>
-            <label>
-              {meal.imageUrl ? 'Change photo' : 'Add photo'}
-              <input
-                type="file"
-                accept="image/*"
+
+            <div className="vendor-product-card__info">
+              <span className="product-kicker">
+                {meal.isAvailable ? 'Available' : 'Sold out'}
+              </span>
+              <h2>{meal.name}</h2>
+              {meal.description && <p>{meal.description}</p>}
+              <strong>KSh {meal.priceKes.toLocaleString()}</strong>
+            </div>
+
+            <div className="vendor-product-card__actions">
+              <label className="button button--outline">
+                {meal.imageUrl ? 'Change photo' : 'Add photo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={busy}
+                  hidden
+                  onChange={(event) => changePhoto(meal, event.target.files?.[0])}
+                />
+              </label>
+              <button
+                type="button"
+                className="button button--outline"
                 disabled={busy}
-                onChange={(event) => changePhoto(meal, event.target.files?.[0])}
-              />
-            </label>
-            <button
-              type="button"
-              className="button button--outline"
-              disabled={busy}
-              onClick={() => toggleMeal(meal)}
-            >
-              {meal.isAvailable ? 'Mark sold out' : 'Mark available'}
-            </button>
-            <button
-              type="button"
-              className="button button--outline"
-              disabled={busy}
-              onClick={() => deleteMeal(meal)}
-            >
-              Delete
-            </button>
+                onClick={() => toggleMeal(meal)}
+              >
+                {meal.isAvailable ? 'Mark sold out' : 'Mark available'}
+              </button>
+              <button
+                type="button"
+                className="button button--outline"
+                disabled={busy}
+                onClick={() => deleteMeal(meal)}
+              >
+                Delete
+              </button>
+            </div>
           </article>
         ))}
       </div>
