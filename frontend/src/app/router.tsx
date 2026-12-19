@@ -6,6 +6,8 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage';
+import { AdminLayout } from '../features/admin/layout/AdminLayout';
+import { AdminOverviewPage, AdminSellersPage } from '../features/admin/pages/AdminPages';
 import { CustomerLayout } from '../features/customer/layout/CustomerLayout';
 import {
   CustomerAddressesPage,
@@ -75,6 +77,12 @@ export function AppRouter() {
           <Route path="availability" element={<RiderAvailabilityPage />} />
           <Route path="deliveries" element={<RiderDeliveriesPage />} />
           <Route path="earnings" element={<RiderEarningsPage />} />
+        </Route>
+      </Route>
+      <Route element={<ProtectedRoute role={'ADMIN' satisfies UserRole} />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverviewPage />} />
+          <Route path="sellers" element={<AdminSellersPage />} />
         </Route>
       </Route>
       <Route path="*" element={<RoleHomeRedirect />} />
