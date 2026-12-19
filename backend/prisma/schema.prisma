@@ -11,6 +11,13 @@ enum UserRole {
   CUSTOMER
   VENDOR
   RIDER
+  ADMIN
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 model User {
@@ -39,13 +46,19 @@ model CustomerProfile {
 }
 
 model VendorProfile {
-  id          String       @id @default(uuid()) @db.Uuid
-  userId      String       @unique @db.Uuid
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  storeName   String?      @db.VarChar(160)
-  restaurants Restaurant[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @unique @db.Uuid
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeName      String?        @db.VarChar(160)
+  approvalStatus ApprovalStatus @default(PENDING)
+  reviewedAt     DateTime?
+  reviewNote     String?        @db.VarChar(300)
+  reviewedBy     String?        @db.VarChar(320)
+  restaurants    Restaurant[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([approvalStatus])
 }
 
 model RiderProfile {
