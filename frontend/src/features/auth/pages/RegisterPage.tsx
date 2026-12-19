@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
-import { isUserRole } from '../../../types/auth';
-import type { UserRole } from '../../../types/auth';
+import { isPublicRole } from '../../../types/auth';
+import type { PublicRole } from '../../../types/auth';
 import { Notice } from '../../../components/shared/Notice';
 import { AuthFrame } from '../components/AuthFrame';
 import { PasswordChecklist } from '../components/PasswordChecklist';
@@ -18,8 +18,8 @@ export function RegisterPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const requestedRole = searchParams.get('role')?.toUpperCase();
-  const [role, setRole] = useState<UserRole>(
-    isUserRole(requestedRole) ? requestedRole : 'CUSTOMER',
+  const [role, setRole] = useState<PublicRole>(
+    isPublicRole(requestedRole) ? requestedRole : 'CUSTOMER',
   );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -87,7 +87,13 @@ export function RegisterPage() {
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {sessionError && <Notice tone="error">{sessionError}</Notice>}
-        <RolePicker legend="I am joining as a" value={role} onChange={setRole} />
+        <RolePicker
+          legend="I am joining as a"
+          value={role}
+          onChange={(next) => {
+            if (isPublicRole(next)) setRole(next);
+          }}
+        />
         <SocialButtons role={role} />
         <label>
           Full name
