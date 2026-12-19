@@ -1,0 +1,95 @@
+/* The staff area reuses the seller look. These are only the parts that differ. */
+
+/* Two menu buttons at the bottom of a phone instead of five */
+@media (max-width: 850px) {
+  .admin-shell .vendor-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.admin-section-title {
+  margin: 1.8rem 0 0.8rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.admin-seller-list {
+  display: grid;
+  max-width: 720px;
+  gap: 0.8rem;
+}
+
+.admin-seller-card header strong {
+  overflow-wrap: anywhere;
+}
+
+.admin-seller-card .admin-owner {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+}
+
+.admin-seller-card .admin-owner a {
+  color: var(--olive-deep);
+  overflow-wrap: anywhere;
+}
+
+.admin-seller-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.admin-note {
+  margin: 0;
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  color: #64552f;
+  background: var(--gold-soft);
+  font-size: 0.85rem;
+}
+
+.admin-reject-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.admin-reject-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.admin-reject-form textarea {
+  min-height: 90px;
+  resize: vertical;
+  border: 1px solid #d9d6cb;
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.admin-reject-form textarea:focus {
+  border-color: var(--olive-deep);
+  outline: 2px solid rgb(37 59 50 / 15%);
+}
+
+.admin-reject-form small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.vendor-pill--approved {
+  color: #fff;
+  background: var(--success);
+}
+
+.vendor-pill--rejected {
+  color: #fff;
+  background: var(--danger);
+}
