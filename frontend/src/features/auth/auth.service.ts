@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
-import { isUserRole } from '../../types/auth';
+import { isPublicRole, isUserRole } from '../../types/auth';
 import type { AuthResponse } from '../../types/auth';
 import type { Credentials, RegistrationDetails } from './auth.types';
 import { AuthMessage, safely } from './errors';
@@ -79,7 +79,8 @@ export function refreshSession(): Promise<AuthResponse | null> {
     if (!data.session) return null;
 
     const role = new URLSearchParams(window.location.search).get('role')?.toUpperCase();
-    if (isUserRole(role)) {
+    // Only the three public roles can be chosen from a link. Staff access is never set here
+    if (isPublicRole(role)) {
       const { error: roleError } = await supabase.rpc('set_my_role', { new_role: role });
       if (roleError) throw roleError;
     }
