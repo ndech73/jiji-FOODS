@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
-import { isUserRole } from '../../../types/auth';
+import { isUserRole, publicRoles } from '../../../types/auth';
 import type { UserRole } from '../../../types/auth';
 import { Notice } from '../../../components/shared/Notice';
 import { AuthFrame } from '../components/AuthFrame';
@@ -73,7 +73,12 @@ export function LoginPage() {
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         {sessionError && <Notice tone="error">{sessionError}</Notice>}
-        <RolePicker legend="Sign in as" value={role} onChange={setRole} />
+        <RolePicker
+          legend="Sign in as"
+          value={role}
+          onChange={setRole}
+          roles={role === 'ADMIN' ? ['ADMIN'] : publicRoles}
+        />
         <SocialButtons role={role} />
         <label>
           Email address
@@ -104,10 +109,27 @@ export function LoginPage() {
         <button className="button button--primary button--wide" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="auth-switch">
-          New to Jiji Foods?{' '}
-          <Link to={`/register?role=${role}`}>Create an account</Link>
-        </p>
+        {role === 'ADMIN' ? (
+          <p className="auth-switch">
+            Not on the team?{' '}
+            <Link to="/login" onClick={() => setRole('CUSTOMER')}>
+              Back to normal sign in
+            </Link>
+          </p>
+        ) : (
+          <>
+            <p className="auth-switch">
+              New to Jiji Foods?{' '}
+              <Link to={`/register?role=${role}`}>Create an account</Link>
+            </p>
+            <p className="auth-switch">
+              Part of the Jiji team?{' '}
+              <Link to="/login?role=ADMIN" onClick={() => setRole('ADMIN')}>
+                Staff sign in
+              </Link>
+            </p>
+          </>
+        )}
       </form>
     </AuthFrame>
   );
