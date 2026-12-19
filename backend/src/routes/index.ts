@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { adminRouter } from '../modules/admin/admin.routes.js';
 import { customerRouter } from '../modules/customer/customer.routes.js';
 import { mealsRouter } from '../modules/meals/meals.routes.js';
 import { ordersRouter } from '../modules/orders/orders.routes.js';
@@ -13,6 +14,7 @@ export const apiRouter = Router();
 
 apiRouter.use('/restaurants', restaurantsRouter);
 apiRouter.use('/orders', ordersRouter);
+apiRouter.use('/admin', adminRouter);
 apiRouter.use('/vendor/meals', mealsRouter);
 apiRouter.use('/vendor/orders', vendorOrdersRouter);
 apiRouter.use('/vendor/stats', vendorStatsRouter);
