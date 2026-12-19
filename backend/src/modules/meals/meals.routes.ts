@@ -69,10 +69,16 @@ mealsRouter.post(
       throw new HttpError(400, 'Save your store name first');
     }
 
-    // The seller's kitchen is made on their first meal. Hidden until approved
+    // The seller's kitchen is made on their first meal.
+    // Customers only see it once our team has approved the seller.
     const restaurant = await prisma.restaurant.upsert({
       where: { vendorProfileId_slug: { vendorProfileId: vendor.id, slug: 'main' } },
-      create: { vendorProfileId: vendor.id, slug: 'main', name: vendor.storeName },
+      create: {
+        vendorProfileId: vendor.id,
+        slug: 'main',
+        name: vendor.storeName,
+        isActive: vendor.approvalStatus === 'APPROVED',
+      },
       update: { name: vendor.storeName },
     });
 
