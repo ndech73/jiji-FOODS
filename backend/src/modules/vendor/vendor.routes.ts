@@ -11,17 +11,28 @@ const vendorProfileSchema = z.object({
   storeName: z.string().trim().min(1).max(160),
 });
 
+const profileFields = {
+  storeName: true,
+  approvalStatus: true,
+  reviewNote: true,
+} as const;
+
 export const vendorRouter = Router();
 
 vendorRouter.use(authenticate, requireRole('VENDOR'));
 
-// The store name lives in our own database, so the app asks for it after every sign-in
+// The store name lives in our own database, so the app asks for it after every sign-in.
+// The approval status tells the seller whether customers can see their kitchen yet.
 vendorRouter.get('/profile', async (request, response) => {
   const profile = await prisma.vendorProfile.findUnique({
     where: { userId: request.auth!.userId },
-    select: { storeName: true },
+    select: profileFields,
   });
-  response.json({ shop_name: profile?.storeName ?? '' });
+  response.json({
+    shop_name: profile?.storeName ?? '',
+    approval_status: profile?.approvalStatus ?? null,
+    review_note: profile?.reviewNote ?? null,
+  });
 });
 
 vendorRouter.put(
@@ -42,13 +53,27 @@ vendorRouter.put(
       create: { id: userId, email, name: name.slice(0, 120), role },
       update: {},
     });
+
+    // A seller we turned down can fix things and save again to ask for a new look
+    const existing = await prisma.vendorProfile.findUnique({
+      where: { userId },
+      select: { approvalStatus: true },
+    });
+    const askAgain = existing?.approvalStatus === 'REJECTED';
+
     const profile = await prisma.vendorProfile.upsert({
       where: { userId },
       create: { userId, storeName },
-      update: { storeName },
-      select: { storeName: true },
+      update: askAgain
+        ? { storeName, approvalStatus: 'PENDING', reviewNote: null }
+        : { storeName },
+      select: profileFields,
     });
 
-    response.json({ shop_name: profile.storeName });
+    response.json({
+      shop_name: profile.storeName,
+      approval_status: profile.approvalStatus,
+      review_note: profile.reviewNote,
+    });
   },
 );
