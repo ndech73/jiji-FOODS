@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { ClipboardList, LayoutDashboard, Package, Store, Wallet } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { LogoutButton } from '../../../components/shared/LogoutButton';
-import { VendorApprovalBanner } from '../VendorApprovalBanner';
+import { VendorApprovalBanner } from './VendorApprovalBanner';
 import './vendor-layout.css';
 import './vendor-sidebar.css';
 
