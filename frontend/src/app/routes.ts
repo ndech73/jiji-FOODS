@@ -8,4 +8,5 @@ export const roleLoginPaths: Record<UserRole, string> = {
   CUSTOMER: '/login?role=CUSTOMER',
   VENDOR: '/login?role=VENDOR',
   RIDER: '/login?role=RIDER',
+  ADMIN: '/login?role=ADMIN',
 };

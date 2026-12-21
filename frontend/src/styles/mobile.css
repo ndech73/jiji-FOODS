@@ -1,0 +1,196 @@
+/* Phone styles shared by every dashboard.
+   1. The floating bottom menu (customers, sellers, staff and riders)
+   2. Small clean-ups for the top bars */
+
+:root {
+  --float-gap: 0.85rem;
+  --float-radius: 24px;
+  --float-bg: rgb(26 43 36 / 92%);
+  --float-height: 62px;
+}
+
+/* ---------- Customer, seller and staff menus (phones and small tablets) ---------- */
+@media (max-width: 850px) {
+  .customer-shell .dashboard-nav,
+  .vendor-shell .vendor-nav {
+    right: 0;
+    bottom: calc(var(--float-gap) + env(safe-area-inset-bottom));
+    left: 0;
+    width: min(calc(100% - 1.7rem), 520px);
+    margin-inline: auto;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: var(--float-radius);
+    padding: 0.4rem;
+    background: var(--float-bg);
+    box-shadow:
+      0 18px 40px rgb(14 26 20 / 35%),
+      0 2px 6px rgb(14 26 20 / 25%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .customer-shell .dashboard-nav a,
+  .vendor-shell .vendor-nav a {
+    position: relative;
+    min-height: var(--float-height);
+    border-radius: 18px;
+    color: rgb(255 255 255 / 72%);
+    transition:
+      background 180ms ease,
+      color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .customer-shell .dashboard-nav a:active,
+  .vendor-shell .vendor-nav a:active {
+    transform: scale(0.94);
+  }
+
+  /* The page you are on is a gold pill, easy to spot */
+  .customer-shell .dashboard-nav a.active,
+  .vendor-shell .vendor-nav a.active {
+    color: var(--olive-deep);
+    background: var(--gold);
+    font-weight: 700;
+  }
+
+  .customer-shell .dashboard-nav a.active .dashboard-nav__icon,
+  .vendor-shell .vendor-nav a.active .vendor-nav__icon {
+    color: var(--olive-deep);
+  }
+
+  /* Keep the last bit of the page from hiding behind the floating menu */
+  .customer-shell .dashboard-content,
+  .vendor-shell .vendor-content {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- Rider menu (the rider menu is a top bar on wider screens) ---------- */
+@media (max-width: 650px) {
+  .rider-shell .rider-nav {
+    right: 0;
+    bottom: calc(var(--float-gap) + env(safe-area-inset-bottom));
+    left: 0;
+    width: min(calc(100% - 1.7rem), 520px);
+    margin-inline: auto;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: var(--float-radius);
+    padding: 0.4rem;
+    background: var(--float-bg);
+    box-shadow:
+      0 18px 40px rgb(14 26 20 / 35%),
+      0 2px 6px rgb(14 26 20 / 25%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .rider-shell .rider-nav a {
+    height: var(--float-height);
+    border-radius: 18px;
+    color: rgb(255 255 255 / 72%);
+    transition:
+      background 180ms ease,
+      color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .rider-shell .rider-nav a:active {
+    transform: scale(0.94);
+  }
+
+  .rider-shell .rider-nav a.active {
+    color: var(--olive-deep);
+    background: var(--gold);
+    font-weight: 700;
+  }
+
+  .rider-shell .rider-nav a.active .rider-nav__icon {
+    color: var(--olive-deep);
+  }
+
+  .rider-shell .rider-content,
+  .rider-shell .rider-footer {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- Top bars on phones ---------- */
+
+/* The seller and staff top bar: the status badge and Sign out sit side by side.
+   (Before, a general rule turned this row into a column.) */
+.vendor-topbar .vendor-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+@media (max-width: 850px) {
+  .vendor-topbar {
+    min-height: 64px;
+    gap: 0.75rem;
+    padding: 0.5rem 1.1rem;
+  }
+
+  /* Long names and emails get "..." instead of breaking the layout */
+  .vendor-topbar > div:first-child {
+    min-width: 0;
+  }
+
+  .vendor-topbar .eyebrow,
+  .vendor-topbar strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vendor-topbar__actions {
+    flex-shrink: 0;
+  }
+
+  .vendor-topbar__actions .logout-button {
+    min-height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.2rem 0.85rem;
+  }
+}
+
+@media (max-width: 840px) {
+  /* Customer top links line up in one row */
+  .dashboard-topbar .topbar-links {
+    align-items: center;
+  }
+
+  .dashboard-topbar .logout-button {
+    color: var(--ink);
+  }
+}
+
+/* Very small phones: slightly tighter so all the labels fit */
+@media (max-width: 360px) {
+  :root {
+    --float-gap: 0.6rem;
+    --float-height: 58px;
+  }
+
+  .customer-shell .dashboard-nav a,
+  .vendor-shell .vendor-nav a,
+  .rider-shell .rider-nav a {
+    font-size: 0.56rem;
+  }
+
+  /* Give the name more room by hiding the small status badge */
+  .vendor-status {
+    display: none;
+  }
+}
+
+/* People who asked their phone for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .customer-shell .dashboard-nav a,
+  .vendor-shell .vendor-nav a,
+  .rider-shell .rider-nav a {
+    transition: none;
+  }
+}
