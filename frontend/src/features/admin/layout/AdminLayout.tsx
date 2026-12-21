@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { LayoutDashboard, Store } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { LogoutButton } from '../../../components/shared/LogoutButton';
+import { InstallAppButton } from '../../pwa/InstallAppButton';
 // The team area looks like the seller area, so it reuses the same styles
 import '../../vendor/layout/vendor-layout.css';
 import '../../vendor/layout/vendor-sidebar.css';
@@ -53,6 +54,7 @@ export function AdminLayout() {
               <i aria-hidden="true" />
               Staff
             </span>
+            <InstallAppButton />
             <LogoutButton />
           </div>
         </header>

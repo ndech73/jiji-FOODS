@@ -5,6 +5,7 @@ import goatChapatiImage from '../../../assets/images/kenyan-goat-chapati.jpg';
 import nyamaChomaImage from '../../../assets/images/kenyan-nyama-choma.jpg';
 import pilauImage from '../../../assets/images/kenyan-pilau-chapati.jpg';
 import ugaliFishImage from '../../../assets/images/kenyan-ugali-fish.jpg';
+import { InstallAppButton } from '../../pwa/InstallAppButton';
 import { HeroSlideshow } from './HeroSlideShow';
 import './home.css';
 
@@ -109,6 +110,7 @@ export function PublicHomePage() {
           <a href="#join">Join Jiji</a>
         </nav>
         <div className="home__header-actions">
+          <InstallAppButton />
           {user ? (
             <Link className="button button--primary" to={dashboardPath(user.role)}>
               My dashboard

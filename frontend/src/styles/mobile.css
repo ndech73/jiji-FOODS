@@ -3,10 +3,10 @@
    2. Small clean-ups for the top bars */
 
 :root {
-  --float-gap: 0.85rem;
-  --float-radius: 24px;
+  --float-gap: 0.7rem;
+  --float-radius: 20px;
   --float-bg: rgb(26 43 36 / 92%);
-  --float-height: 62px;
+  --float-height: 52px;
 }
 
 /* ---------- Customer, seller and staff menus (phones and small tablets) ---------- */
@@ -16,11 +16,11 @@
     right: 0;
     bottom: calc(var(--float-gap) + env(safe-area-inset-bottom));
     left: 0;
-    width: min(calc(100% - 1.7rem), 520px);
+    width: min(calc(100% - 2.4rem), 440px);
     margin-inline: auto;
     border: 1px solid rgb(255 255 255 / 12%);
     border-radius: var(--float-radius);
-    padding: 0.4rem;
+    padding: 0.3rem;
     background: var(--float-bg);
     box-shadow:
       0 18px 40px rgb(14 26 20 / 35%),
@@ -33,7 +33,7 @@
   .vendor-shell .vendor-nav a {
     position: relative;
     min-height: var(--float-height);
-    border-radius: 18px;
+    border-radius: 15px;
     color: rgb(255 255 255 / 72%);
     transition:
       background 180ms ease,
@@ -62,7 +62,7 @@
   /* Keep the last bit of the page from hiding behind the floating menu */
   .customer-shell .dashboard-content,
   .vendor-shell .vendor-content {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -72,11 +72,11 @@
     right: 0;
     bottom: calc(var(--float-gap) + env(safe-area-inset-bottom));
     left: 0;
-    width: min(calc(100% - 1.7rem), 520px);
+    width: min(calc(100% - 2.4rem), 440px);
     margin-inline: auto;
     border: 1px solid rgb(255 255 255 / 12%);
     border-radius: var(--float-radius);
-    padding: 0.4rem;
+    padding: 0.3rem;
     background: var(--float-bg);
     box-shadow:
       0 18px 40px rgb(14 26 20 / 35%),
@@ -87,7 +87,7 @@
 
   .rider-shell .rider-nav a {
     height: var(--float-height);
-    border-radius: 18px;
+    border-radius: 15px;
     color: rgb(255 255 255 / 72%);
     transition:
       background 180ms ease,
@@ -111,7 +111,7 @@
 
   .rider-shell .rider-content,
   .rider-shell .rider-footer {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -170,8 +170,8 @@
 /* Very small phones: slightly tighter so all the labels fit */
 @media (max-width: 360px) {
   :root {
-    --float-gap: 0.6rem;
-    --float-height: 58px;
+    --float-gap: 0.5rem;
+    --float-height: 48px;
   }
 
   .customer-shell .dashboard-nav a,

@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { ClipboardList, House, Search, ShoppingBasket } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { LogoutButton } from '../../../components/shared/LogoutButton';
+import { InstallAppButton } from '../../pwa/InstallAppButton';
 import './customer-layout.css';
 import './customer-pages.css';
 
@@ -51,6 +52,7 @@ export function CustomerLayout() {
             <NavLink to="/customer/addresses">Addresses</NavLink>
             <NavLink to="/customer/payments">Payments</NavLink>
             <NavLink to="/customer/profile">Profile</NavLink>
+            <InstallAppButton />
             <LogoutButton />
           </div>
         </header>

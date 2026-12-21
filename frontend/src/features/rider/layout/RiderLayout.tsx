@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { Bike, Clock3, LayoutDashboard, Wallet } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { LogoutButton } from '../../../components/shared/LogoutButton';
+import { InstallAppButton } from '../../pwa/InstallAppButton';
 import './rider-layout.css';
 
 const navigation = [
@@ -24,6 +25,7 @@ export function RiderLayout() {
         <div className="rider-header__account">
           <span className="profile-avatar">{user?.name.charAt(0).toUpperCase()}</span>
           <strong>{user?.name}</strong>
+          <InstallAppButton />
           <LogoutButton />
         </div>
       </header>

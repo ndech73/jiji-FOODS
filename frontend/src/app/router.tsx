@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicHomePage } from '../features/home/pages/PublicHomePage';
 import { IntroPage } from '../features/home/pages/IntroPage.tsx';
+import { hasSeenIntro, markIntroSeen } from '../features/home/introSession';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage';
@@ -42,10 +44,35 @@ function RoleHomeRedirect() {
   return <Navigate to={user ? dashboardPath(user.role) : '/login'} replace />;
 }
 
+// The front door. A registered person who opens the app sees the welcome page first.
+// After that, the front door shows the normal home page until they close the app.
+function HomeEntry() {
+  const { user, isReady } = useAuth();
+
+  if (!isReady) {
+    return <p role="status">Getting things ready…</p>;
+  }
+
+  if (user && !hasSeenIntro()) {
+    return <Navigate to="/intro" replace />;
+  }
+
+  return <PublicHomePage />;
+}
+
 export function AppRouter() {
+  const { pathname } = useLocation();
+
+  // Once the person goes anywhere past the front door, the welcome page has done its job
+  useEffect(() => {
+    if (pathname !== '/' && pathname !== '/intro') {
+      markIntroSeen();
+    }
+  }, [pathname]);
+
   return (
     <Routes>
-      <Route path="/" element={<PublicHomePage />} />
+      <Route path="/" element={<HomeEntry />} />
       <Route path="/intro" element={<IntroPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />

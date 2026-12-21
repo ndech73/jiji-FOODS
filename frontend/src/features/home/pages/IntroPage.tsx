@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
+import { InstallAppButton } from '../../pwa/InstallAppButton';
 import ugaliFishImage from '../../../assets/images/kenyan-ugali-fish.jpg';
 import './IntroPage.css';
 
@@ -11,7 +12,7 @@ const roles = [
 ];
 
 export function IntroPage() {
-  const { user } = useAuth();
+  const { user, isReady } = useAuth();
 
   return (
     <main className="intro">
@@ -19,6 +20,7 @@ export function IntroPage() {
         <p className="brand">
           jiji<span>foods</span>
         </p>
+        <InstallAppButton />
         <div className="intro__plate">
           <img
             src={ugaliFishImage}
@@ -34,7 +36,9 @@ export function IntroPage() {
           delivered.
         </h1>
 
-        {user ? (
+        {!isReady ? (
+          <p role="status">Getting things ready…</p>
+        ) : user ? (
           <Link
             className="button button--primary button--wide"
             to={dashboardPath(user.role)}

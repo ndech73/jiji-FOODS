@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { ClipboardList, LayoutDashboard, Package, Store, Wallet } from 'lucide-react';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { LogoutButton } from '../../../components/shared/LogoutButton';
+import { InstallAppButton } from '../../pwa/InstallAppButton';
 import { VendorApprovalBanner } from './VendorApprovalBanner';
 import './vendor-layout.css';
 import './vendor-sidebar.css';
@@ -55,6 +56,7 @@ export function VendorLayout() {
               <i aria-hidden="true" />
               Workspace
             </span>
+            <InstallAppButton />
             <LogoutButton />
           </div>
         </header>
