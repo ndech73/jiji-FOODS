@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useAuth } from '../../app/providers/AuthProvider';
-import { Notice } from '../../components/shared/Notice';
-import { apiRequest } from '../../services/api';
+import { useAuth } from '../../../app/providers/AuthProvider';
+import { Notice } from '../../../components/shared/Notice';
+import { apiRequest } from '../../../services/api';
 
 type Status = 'PENDING' | 'APPROVED' | 'REJECTED';
 
