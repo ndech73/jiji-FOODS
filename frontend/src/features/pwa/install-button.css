@@ -48,23 +48,6 @@
   text-align: left;
 }
 
-/* On the welcome page the icon sits in the top right corner */
-.intro__top {
-  position: relative;
-}
-
-.intro__top .install-app {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-}
-
-/* The welcome page top is gold too, so the hover colour must be different there */
-.intro__top .install-button:hover {
-  border-color: var(--color-cream);
-  background: var(--color-cream);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .install-button {
     transition: none;

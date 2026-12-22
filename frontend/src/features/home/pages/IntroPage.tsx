@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
 import { InstallAppButton } from '../../pwa/InstallAppButton';
-import ugaliFishImage from '../../../assets/images/kenyan-ugali-fish.jpg';
+import heroImage from '../../../assets/images/intro-hero.jpg';
 import './IntroPage.css';
 
 const roles = [
@@ -11,56 +13,80 @@ const roles = [
   { role: 'rider', title: 'Deliver food', text: 'I ride and earn' },
 ];
 
+// How long "Welcome back" stays on screen before the dashboard opens (in milliseconds)
+const WELCOME_MS = 2400;
+
 export function IntroPage() {
   const { user, isReady } = useAuth();
+  const navigate = useNavigate();
+
+  const destination = user ? dashboardPath(user.role) : null;
+  const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
+
+  // A registered person does not press anything. The dashboard opens by itself.
+  useEffect(() => {
+    if (!destination) return;
+    const timer = window.setTimeout(() => {
+      navigate(destination, { replace: true });
+    }, WELCOME_MS);
+    return () => window.clearTimeout(timer);
+  }, [destination, navigate]);
 
   return (
     <main className="intro">
-      <div className="intro__top">
-        <p className="brand">
-          jiji<span>foods</span>
-        </p>
-        <InstallAppButton />
-        <div className="intro__plate">
-          <img
-            src={ugaliFishImage}
-            alt="Kenyan ugali served with fried fish and kachumbari"
-          />
-        </div>
+      <div className="intro__hero" aria-hidden="true">
+        <img src={heroImage} alt="" />
       </div>
 
-      <div className="intro__bottom">
-        <h1>
+      <div className="intro__install">
+        <InstallAppButton />
+      </div>
+
+      <div className="intro__content">
+        <p className="brand intro__brand">
+          jiji<span>foods</span>
+        </p>
+
+        <h1 className="intro__title">
           Local flavour,
           <br />
           delivered.
         </h1>
 
         {!isReady ? (
-          <p role="status">Getting things ready…</p>
+          <p className="intro__note" role="status">
+            Getting things ready…
+          </p>
         ) : user ? (
-          <Link
-            className="button button--primary button--wide"
-            to={dashboardPath(user.role)}
-          >
-            My dashboard
-          </Link>
+          <div className="intro__welcome">
+            <p className="intro__welcome-label">Welcome back</p>
+            {firstName && <p className="intro__welcome-name">{firstName}</p>}
+            <div className="intro__bar" aria-hidden="true">
+              <span />
+            </div>
+            <p className="intro__note" role="status">
+              Opening your dashboard
+            </p>
+          </div>
         ) : (
-          <>
+          <div className="intro__actions">
             {roles.map((item) => (
               <Link
                 key={item.role}
                 className="intro__card"
                 to={`/register?role=${item.role}`}
               >
-                <strong>{item.title} →</strong>
-                <span>{item.text}</span>
+                <span>
+                  <strong>{item.title}</strong>
+                  <small>{item.text}</small>
+                </span>
+                <ArrowRight size={20} aria-hidden="true" />
               </Link>
             ))}
-            <Link className="text-link intro__signin" to="/login">
+            <Link className="intro__signin" to="/login">
               I already have an account
             </Link>
-          </>
+          </div>
         )}
       </div>
     </main>

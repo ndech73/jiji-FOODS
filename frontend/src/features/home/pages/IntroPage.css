@@ -1,121 +1,215 @@
 .intro {
+  position: relative;
   display: flex;
   min-height: 100vh;
   min-height: 100svh;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  background-color: var(--color-cream);
-  background-image: radial-gradient(var(--color-gold) 4px, transparent 5px);
-  background-size: 40px 40px;
-  animation: intro-drift 5s linear infinite;
-}
-
-@keyframes intro-drift {
-  to {
-    background-position: 40px 40px;
-  }
-}
-
-.intro__top {
-  width: 100%;
-  max-width: 900px;
-  padding: 1.25rem 1rem 1.5rem;
-  border-radius: 0 0 50% 50% / 0 0 35% 35%;
-  background: var(--color-gold);
-}
-
-.intro__top .brand {
-  margin: 0 0 0.75rem;
-}
-
-.intro__top .brand span {
-  color: var(--text-on-dark);
-}
-
-.intro__plate {
-  width: min(55vw, 28vh, 260px);
-  aspect-ratio: 1;
-  margin: 0 auto;
+  justify-content: center;
   overflow: hidden;
-  border: 8px solid var(--text-on-dark);
-  border-radius: 50%;
-  background: var(--border-color);
+  color: var(--text-on-dark);
+  background: var(--color-dark);
 }
 
-.intro__plate img {
+/* The big food photo at the top, fading into the dark green */
+.intro__hero {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  max-width: 460px;
+  height: 66vh;
+  height: 66svh;
+  max-height: 760px;
+  transform: translateX(-50%);
+}
+
+.intro__hero img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
-.intro__bottom {
+.intro__hero::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(37 59 50 / 82%) 0%,
+    rgb(37 59 50 / 15%) 30%,
+    rgb(37 59 50 / 45%) 58%,
+    var(--color-dark) 100%
+  );
+  content: '';
+}
+
+.intro__install {
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  right: 1rem;
+}
+
+.intro__content {
+  position: relative;
+  z-index: 1;
   display: flex;
   width: 100%;
-  max-width: 420px;
-  flex: 1;
+  max-width: 460px;
+  min-height: 100vh;
+  min-height: 100svh;
+  box-sizing: border-box;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.5rem;
+  padding: calc(env(safe-area-inset-top, 0px) + 3.5rem) 1.75rem
+    calc(env(safe-area-inset-bottom, 0px) + 3.5rem);
 }
 
-.intro__bottom h1 {
-  margin-bottom: 0.5rem;
+/* The logo, now big */
+.intro .brand.intro__brand {
+  align-self: center;
+  margin: 0;
+  color: var(--text-on-dark);
+  font-size: clamp(3.4rem, 19vw, 4.5rem);
+  line-height: 1;
+}
+
+.intro__title {
+  margin: auto 0 1.4rem;
+  color: var(--text-on-dark);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.8rem, 7vw, 2.4rem);
+  font-size: clamp(2.4rem, 11.8vw, 2.9rem);
   font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+
+.intro__note {
+  margin: 0;
+  color: #d6ceba;
+  font-size: 0.82rem;
+}
+
+/* Returning person: name and a bar that fills, then the dashboard opens */
+.intro__welcome-label {
+  margin: 0;
+  color: var(--color-gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.intro__welcome-name {
+  margin: 0.4rem 0 0;
+  color: var(--text-on-dark);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+
+.intro__bar {
+  height: 3px;
+  margin: 1.4rem 0 0.75rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(248 244 236 / 20%);
+}
+
+.intro__bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-gold);
+  transform-origin: left;
+  animation: intro-fill 2.4s ease-out both;
+}
+
+@keyframes intro-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* New visitor: choose what to do */
+.intro__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .intro__card {
   display: flex;
-  min-height: 68px;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0.6rem 1.4rem;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  border: 1px solid rgb(248 244 236 / 18%);
   border-radius: 18px;
+  padding: 0.6rem 1.25rem;
   color: var(--text-on-dark);
-  background: var(--color-dark);
-  text-align: left;
+  background: rgb(248 244 236 / 9%);
   text-decoration: none;
+  transition: background 150ms ease;
 }
 
-.intro__card span {
-  color: var(--color-cream);
-  font-size: 0.85rem;
+.intro__card:hover {
+  background: rgb(248 244 236 / 16%);
+}
+
+.intro__card:focus-visible,
+.intro__signin:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.intro__card strong {
+  display: block;
+  font-size: 1.06rem;
+  font-weight: 600;
+}
+
+.intro__card small {
+  display: block;
+  margin-top: 2px;
+  color: #d6ceba;
+  font-size: 0.82rem;
+}
+
+.intro__card svg {
+  flex: 0 0 auto;
+  color: var(--color-gold);
 }
 
 .intro__signin {
   align-self: center;
-  margin-top: auto;
+  margin-top: 0.9rem;
+  color: var(--text-on-dark);
+  font-size: 0.875rem;
+  text-underline-offset: 4px;
 }
 
-/* Tablet and desktop: three cards side by side */
-@media (min-width: 768px) {
-  .intro__bottom {
-    max-width: 800px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    justify-content: center;
-  }
-
-  .intro__bottom h1 {
-    width: 100%;
+/* Short phones: tighter spacing so everything still fits without scrolling */
+@media (max-height: 640px) {
+  .intro__content {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 2.5rem);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem);
   }
 
   .intro__card {
-    flex: 1;
+    min-height: 56px;
   }
 
-  .intro__signin {
-    flex-basis: 100%;
-    justify-content: center;
+  .intro__title {
+    margin-bottom: 1rem;
   }
 }
 
 /* Stop the movement for people who turned animations off */
 @media (prefers-reduced-motion: reduce) {
-  .intro {
+  .intro__bar span {
     animation: none;
+  }
+
+  .intro__card {
+    transition: none;
   }
 }
