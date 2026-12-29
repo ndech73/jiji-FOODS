@@ -1,7 +1,8 @@
 import { Banknote, Bike, PackageCheck, ShoppingBag } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { Notice } from '../../../components/shared/Notice';
+import { PageHeading } from '../../../components/shared/PageHeading';
 import { Greeting, StatCard } from '../../../components/shared/StatCard';
 import { useLiveData } from '../../../components/shared/useLiveData';
 import { LineChart } from '../../../components/shared/LineChart';
@@ -16,7 +17,26 @@ interface Stats {
   days: { date: string; cashKes: number }[];
 }
 
+// The same address shows the profile card when it ends in ?profile
 export function RiderOverviewPage() {
+  const [params] = useSearchParams();
+  return params.has('profile') ? <ProfileView /> : <HomeView />;
+}
+
+function ProfileView() {
+  return (
+    <>
+      <PageHeading
+        eyebrow="About you"
+        title="Your profile"
+        description="Customers and sellers use this to recognise you."
+      />
+      <RiderProfileCard />
+    </>
+  );
+}
+
+function HomeView() {
   const { user } = useAuth();
   const { data, error } = useLiveData<Stats>('/api/rider/stats');
 
@@ -34,7 +54,6 @@ export function RiderOverviewPage() {
   return (
     <>
       <Greeting name={user?.name ?? 'Rider'} note="Ride safe today." />
-      <RiderProfileCard />
       <section className="hero-card">
         <small>Your next delivery</small>
         <h2>{title}</h2>
