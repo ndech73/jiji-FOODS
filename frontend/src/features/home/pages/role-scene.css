@@ -1,0 +1,63 @@
+.scene {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto 1.25rem;
+  overflow: visible;
+}
+
+.scene__gold { fill: var(--color-gold); }
+.scene__cream, .scene__hat { fill: var(--text-on-dark); }
+.scene__body { fill: var(--btn-secondary); stroke: var(--text-on-dark); stroke-width: 2; }
+.scene__counter { fill: var(--btn-secondary); }
+.scene__pot { fill: var(--color-error); }
+.scene__tyre { fill: var(--color-dark); stroke: var(--text-on-dark); stroke-width: 5; }
+
+.scene__line, .scene__dark-line, .scene__spoke, .scene__road, .scene__wind, .scene__steam {
+  fill: none;
+  stroke: var(--text-on-dark);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.scene__line--thick { stroke-width: 8; }
+.scene__line--body { stroke-width: 16; }
+.scene__dark-line { stroke: var(--color-dark); stroke-width: 3; }
+.scene__spoke { stroke: var(--color-gold); stroke-width: 2; }
+
+/* Movement */
+.scene__wheel { transform-box: fill-box; transform-origin: center; animation: scene-spin 0.6s linear infinite; }
+.scene__bounce { animation: scene-bounce 0.5s ease-in-out infinite alternate; }
+.scene__road { stroke-dasharray: 18 14; animation: scene-road 0.4s linear infinite; }
+.scene__wind path { stroke-dasharray: 16 30; animation: scene-wind 0.7s linear infinite; }
+.scene__steam path { animation: scene-steam 1.6s ease-in-out infinite; }
+.scene__steam path:nth-child(2) { animation-delay: 0.4s; }
+.scene__steam path:nth-child(3) { animation-delay: 0.8s; }
+.scene__stir { animation: scene-stir 0.8s ease-in-out infinite alternate; }
+
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@keyframes scene-bounce { to { transform: translateY(2px); } }
+/* 32 and 46 are one dash plus one gap, so each loop has no jump */
+@keyframes scene-road { to { stroke-dashoffset: 32; } }
+@keyframes scene-wind { to { stroke-dashoffset: 46; } }
+@keyframes scene-steam {
+  0% { opacity: 0; transform: translateY(8px); }
+  50% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes scene-stir { to { transform: translateX(5px); } }
+
+/* Short phones: a smaller drawing */
+@media (max-height: 640px) {
+  .scene { max-width: 180px; margin-bottom: 0.75rem; }
+}
+
+/* Stop the movement for people who turned animations off */
+@media (prefers-reduced-motion: reduce) {
+  .scene * { animation: none !important; }
+}
+
+/* Icons on the three choice cards */
+.intro__card-icon { margin-right: 0.9rem; }
+.intro__card-text { flex: 1; }
