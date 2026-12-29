@@ -14,18 +14,18 @@ import { CustomerLayout } from '../features/customer/layout/CustomerLayout';
 import {
   CustomerAddressesPage,
   CustomerCartPage,
-  CustomerOverviewPage,
   CustomerPaymentsPage,
   CustomerProfilePage,
 } from '../features/customer/pages/CustomerPages';
+import { CustomerOverviewPage } from '../features/customer/pages/CustomerHome';
 import { CustomerOrdersPage } from '../features/customer/pages/CustomerOrdersPage';
 import { CustomerBrowsePage } from '../features/customer/pages/CustomerBrowsePage';
 import { VendorLayout } from '../features/vendor/layout/VendorLayout';
 import {
   VendorEarningsPage,
-  VendorOverviewPage,
   VendorProfilePage,
 } from '../features/vendor/pages/VendorPages';
+import { VendorOverviewPage } from '../features/vendor/pages/VendorHome';
 import { VendorProductsPage } from '../features/vendor/pages/VendorProductPage';
 import { VendorOrdersPage } from '../features/vendor/pages/VendorOrdersPage';
 import { RiderLayout } from '../features/rider/layout/RiderLayout';
@@ -33,8 +33,8 @@ import {
   RiderAvailabilityPage,
   RiderDeliveriesPage,
   RiderEarningsPage,
-  RiderOverviewPage,
 } from '../features/rider/pages/RiderPages';
+import { RiderOverviewPage } from '../features/rider/pages/RiderHome';
 import type { UserRole } from '../types/auth';
 import { useAuth } from './providers/AuthProvider';
 import { dashboardPath } from './routes';
