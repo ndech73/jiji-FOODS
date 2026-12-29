@@ -8,7 +8,7 @@ import './account-menu.css';
 const profilePages: Record<string, string> = {
   CUSTOMER: '/customer/profile',
   VENDOR: '/vendor/profile',
-  RIDER: '/rider', // the profile card is on the rider's Home page
+  RIDER: '/rider?profile', // opens the rider's profile card
 };
 
 // An account icon that opens a small menu: Profile and Sign out
