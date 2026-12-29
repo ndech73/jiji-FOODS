@@ -6,6 +6,7 @@ import { requireRole } from '../../middleware/require-role.js';
 import { requireTrustedOrigin } from '../../middleware/require-trusted-origin.js';
 import { validateBody } from '../../middleware/validate-body.js';
 import { HttpError } from '../../lib/errors.js';
+import { withRider } from '../rider/rider-card.js';
 
 // The browser says WHAT and HOW MANY. Prices always come from our database
 const orderSchema = z.object({
@@ -35,11 +36,11 @@ ordersRouter.use(authenticate, requireRole('CUSTOMER'));
 ordersRouter.get('/', async (request, response) => {
   const orders = await prisma.order.findMany({
     where: { customerId: request.auth!.userId },
-    select: fields,
+    select: { ...fields, riderId: true },
     orderBy: { createdAt: 'desc' },
     take: 50,
   });
-  response.json(orders);
+  response.json(await withRider(orders));
 });
 
 ordersRouter.post(

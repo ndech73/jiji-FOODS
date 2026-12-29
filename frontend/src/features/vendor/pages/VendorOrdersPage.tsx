@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { DeliveryRider, type OrderRider } from '../../../components/shared/DeliveryRider';
 import { Notice } from '../../../components/shared/Notice';
 import { PageHeading } from '../../../components/shared/PageHeading';
 import { apiRequest } from '../../../services/api';
@@ -7,6 +8,7 @@ import './vendor-dashboard.css';
 interface SellerOrder {
   id: string;
   status: string;
+  rider: OrderRider | null;
   phone: string;
   address: string;
   totalKes: number;
@@ -144,6 +146,7 @@ export function VendorOrdersPage() {
                 </li>
               ))}
             </ul>
+            <DeliveryRider rider={order.rider} />
             <p>
               <span>Deliver to</span>
               {order.address}

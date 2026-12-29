@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../config/prisma.js';
+import { environment } from '../../config/env.js';
+import { HttpError } from '../../lib/errors.js';
 import { authenticate } from '../../middleware/authenticate.js';
 import { requireRole } from '../../middleware/require-role.js';
 import { requireTrustedOrigin } from '../../middleware/require-trusted-origin.js';
@@ -18,6 +20,17 @@ function nairobiDayStart(daysAgo: number): Date {
 }
 
 const availabilitySchema = z.object({ online: z.boolean() });
+
+const profileSchema = z.object({
+  phone: z.string().trim().regex(/^(\+254|0)[17]\d{8}$/, 'Enter a Kenyan phone number'),
+  plateNumber: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9 ]{5,10}$/, 'Enter your number plate'),
+  photoUrl: z.url().max(500).optional(),
+});
+const profileFields = { phone: true, plateNumber: true, photoUrl: true } as const;
 
 export const riderProfileRouter = Router();
 
@@ -97,5 +110,39 @@ riderProfileRouter.put(
     });
 
     response.json({ online: profile.isActive });
+  },
+);
+
+riderProfileRouter.get('/profile', async (request, response) => {
+  const profile = await prisma.riderProfile.findUnique({
+    where: { userId: request.auth!.userId },
+    select: profileFields,
+  });
+  response.json(profile ?? { phone: null, plateNumber: null, photoUrl: null });
+});
+
+riderProfileRouter.put(
+  '/profile',
+  requireTrustedOrigin,
+  validateBody(profileSchema),
+  async (request, response) => {
+    const { userId, email, name, role } = request.auth!;
+    const { photoUrl } = request.body;
+    // A rider may only use a photo from their own folder
+    const own = `${environment.SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/rider-photos/${userId}/`;
+    if (photoUrl && !photoUrl.startsWith(own)) throw new HttpError(400, 'That photo is not yours');
+
+    await prisma.user.upsert({
+      where: { id: userId },
+      create: { id: userId, email, name: name.slice(0, 120), role },
+      update: {},
+    });
+    const profile = await prisma.riderProfile.upsert({
+      where: { userId },
+      create: { userId, ...request.body },
+      update: request.body,
+      select: profileFields,
+    });
+    response.json(profile);
   },
 );

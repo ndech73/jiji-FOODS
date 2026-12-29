@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DeliveryRider, type OrderRider } from '../../../components/shared/DeliveryRider';
 import { Notice } from '../../../components/shared/Notice';
 import { PageHeading } from '../../../components/shared/PageHeading';
 import { apiRequest } from '../../../services/api';
@@ -6,6 +7,7 @@ import { apiRequest } from '../../../services/api';
 interface Order {
   id: string;
   status: string;
+  rider: OrderRider | null;
   totalKes: number;
   createdAt: string;
   restaurant: { name: string };
@@ -64,6 +66,7 @@ export function CustomerOrdersPage() {
                 {item.quantity} × {item.name}
               </p>
             ))}
+            <DeliveryRider rider={order.rider} />
             <h3>KSh {order.totalKes.toLocaleString()}</h3>
             <strong>{statusText[order.status] ?? order.status}</strong>
           </article>

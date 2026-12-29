@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeading } from '../../../components/shared/PageHeading';
 import { Notice } from '../../../components/shared/Notice';
 import { apiRequest } from '../../../services/api';
+import { LineChart } from '../../../components/shared/LineChart';
 import './rider-dashboard.css';
 
 interface RiderStats {
@@ -395,6 +396,8 @@ export function RiderEarningsPage() {
             Cash is the money customers paid you on delivery. It is not your pay. Pay
             per delivery is not set up yet.
           </p>
+
+          <LineChart days={stats.days} />
 
           <section className="rider-chart">
             <h2>Deliveries, last 7 days</h2>

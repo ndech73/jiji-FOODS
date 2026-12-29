@@ -5,6 +5,7 @@ import { authenticate } from '../../middleware/authenticate.js';
 import { requireRole } from '../../middleware/require-role.js';
 import { requireTrustedOrigin } from '../../middleware/require-trusted-origin.js';
 import { HttpError } from '../../lib/errors.js';
+import { withRider } from '../rider/rider-card.js';
 
 // Only ever match orders that belong to the logged-in seller
 const ownedBy = (userId: string) => ({ restaurant: { vendorProfile: { userId } } });
@@ -19,6 +20,7 @@ vendorOrdersRouter.get('/', async (request, response) => {
     select: {
       id: true,
       status: true,
+      riderId: true,
       phone: true,
       address: true,
       totalKes: true,
@@ -28,7 +30,7 @@ vendorOrdersRouter.get('/', async (request, response) => {
     orderBy: { createdAt: 'desc' },
     take: 50,
   });
-  response.json(orders);
+  response.json(await withRider(orders));
 });
 
 vendorOrdersRouter.patch('/:id/accept', requireTrustedOrigin, async (request, response) => {

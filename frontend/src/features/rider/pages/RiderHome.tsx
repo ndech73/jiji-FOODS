@@ -4,6 +4,8 @@ import { useAuth } from '../../../app/providers/AuthProvider';
 import { Notice } from '../../../components/shared/Notice';
 import { Greeting, StatCard } from '../../../components/shared/StatCard';
 import { useLiveData } from '../../../components/shared/useLiveData';
+import { LineChart } from '../../../components/shared/LineChart';
+import { RiderProfileCard } from '../RiderProfileCard';
 
 interface Stats {
   online: boolean;
@@ -11,6 +13,7 @@ interface Stats {
   delivering: number;
   deliveredToday: number;
   cashToday: number;
+  days: { date: string; cashKes: number }[];
 }
 
 export function RiderOverviewPage() {
@@ -31,6 +34,7 @@ export function RiderOverviewPage() {
   return (
     <>
       <Greeting name={user?.name ?? 'Rider'} note="Ride safe today." />
+      <RiderProfileCard />
       <section className="hero-card">
         <small>Your next delivery</small>
         <h2>{title}</h2>
@@ -45,6 +49,7 @@ export function RiderOverviewPage() {
         <StatCard to="/rider/deliveries" icon={Bike} label="On the way" value={data?.delivering} />
         <StatCard to="/rider/deliveries" icon={ShoppingBag} label="Ready for pickup" value={data?.waiting} />
       </div>
+      {data && <LineChart days={data.days} />}
     </>
   );
 }

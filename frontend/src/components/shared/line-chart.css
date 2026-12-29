@@ -1,0 +1,38 @@
+.line-chart {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 700px;
+  margin: 2rem 0;
+  border-radius: 24px;
+  padding: 1.5rem;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(37 59 50 / 8%);
+}
+
+.line-chart strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.line-chart svg { width: 100%; margin-top: 1rem; }
+.line-chart text { fill: var(--text-muted); font-size: 10px; text-anchor: middle; }
+.line-chart .line-chart__top { text-anchor: start; }
+.line-chart circle { fill: var(--color-dark); }
+.line-chart__area { fill: rgb(197 164 93 / 22%); }
+
+.line-chart__line {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  animation: line-draw 1.2s ease;
+}
+
+@keyframes line-draw { from { stroke-dashoffset: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .line-chart__line { animation: none; }
+}
