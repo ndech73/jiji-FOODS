@@ -1,16 +1,17 @@
 import { useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Bike, ChefHat, ShoppingBag } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { dashboardPath } from '../../../app/routes';
 import { InstallAppButton } from '../../pwa/InstallAppButton';
 import heroImage from '../../../assets/images/intro-hero.jpg';
+import { RoleScene } from './RoleScene';
 import './IntroPage.css';
 
 const roles = [
-  { role: 'customer', title: 'Order food', text: 'I am hungry' },
-  { role: 'vendor', title: 'Sell food', text: 'I have a kitchen' },
-  { role: 'rider', title: 'Deliver food', text: 'I ride and earn' },
+  { role: 'customer', title: 'Order food', text: 'I am hungry', icon: ShoppingBag },
+  { role: 'vendor', title: 'Sell food', text: 'I have a kitchen', icon: ChefHat },
+  { role: 'rider', title: 'Deliver food', text: 'I ride and earn', icon: Bike },
 ];
 
 // How long "Welcome back" stays on screen before the dashboard opens (in milliseconds)
@@ -59,6 +60,7 @@ export function IntroPage() {
           </p>
         ) : user ? (
           <div className="intro__welcome">
+            <RoleScene role={user.role} />
             <p className="intro__welcome-label">Welcome back</p>
             {firstName && <p className="intro__welcome-name">{firstName}</p>}
             <div className="intro__bar" aria-hidden="true">
@@ -76,7 +78,8 @@ export function IntroPage() {
                 className="intro__card"
                 to={`/register?role=${item.role}`}
               >
-                <span>
+                <item.icon className="intro__card-icon" size={24} aria-hidden="true" />
+                <span className="intro__card-text">
                   <strong>{item.title}</strong>
                   <small>{item.text}</small>
                 </span>
