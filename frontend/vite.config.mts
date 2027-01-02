@@ -4,8 +4,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Lets the tunnel link open the app
-    allowedHosts: ['.trycloudflare.com'],
+    // Lets the tunnel links open the app
+    allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok-free.dev'],
     proxy: {
       '/api': {
         target: 'http://localhost:4000',
